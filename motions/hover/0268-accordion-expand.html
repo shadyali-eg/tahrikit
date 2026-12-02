@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accordion Expand</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .ac{width:240px;direction:rtl}.fxn .ac .it{border-bottom:1px solid #3a3f4b}.fxn .ac .hd{display:flex;justify-content:space-between;padding:10px 4px;font:700 .8rem 'Cairo',sans-serif;color:#fff}.fxn .ac .hd b{color:#ff5e1a;transition:transform .3s}.fxn .ac .bo{height:0;overflow:hidden;transition:height .35s cubic-bezier(.4,0,.2,1)}.fxn .ac .bo p{margin:0;padding:0 4px 10px;font:.72rem 'Cairo',sans-serif;color:#a1a8b3}.fxn .ac .it.on .bo{height:34px}.fxn .ac .it.on .hd b{transform:rotate(45deg)}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="ac"><div class="it"><div class="hd"><span>ما هي الحركات؟</span><b>+</b></div><div class="bo"><p>بطاقات حركة جاهزة بكود مستقل.</p></div></div><div class="it"><div class="hd"><span>كيف أنسخ الكود؟</span><b>+</b></div><div class="bo"><p>اضغط زر الكود وضعه في مشروعك.</p></div></div><div class="it"><div class="hd"><span>هل هي مجانية؟</span><b>+</b></div><div class="bo"><p>نعم، كلها للاستخدام الحر.</p></div></div></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const its=qa('.ac .it');const open=i=>its.forEach((e,k)=>e.classList.toggle('on',k===i));open(0);if(!R){let k=0;const id=setInterval(()=>{k=(k+1)%4;open(k===3?-1:k)},1200);F.push(()=>clearInterval(id))}
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 5400, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

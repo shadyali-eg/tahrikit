@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trash Bin Lid Open Close</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><svg class="zb317" viewBox="0 0 90 100" width="100" height="110"><rect class="p" x="34" y="8" width="22" height="28" rx="3" fill="#f3f4f6"/><path d="M20 38h50l-5 52a6 6 0 0 1-6 5H31a6 6 0 0 1-6-5z" fill="#232733" stroke="#ff5e1a" stroke-width="3"/><g class="lid"><rect x="14" y="26" width="62" height="8" rx="4" fill="#ff5e1a"/><rect x="36" y="20" width="18" height="8" rx="3" fill="#ff5e1a"/></g></svg></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const K=(e,f,d,dl)=>an(e,f,{duration:d,delay:dl||0,easing:'linear'});const l=q('.zb317 .lid');l.style.transformOrigin='14px 30px';an(l,[{transform:'rotate(0)'},{transform:'rotate(-38deg)',offset:.25},{transform:'rotate(-38deg)',offset:.6},{transform:'rotate(0)',offset:.8},{transform:'rotate(0)'}],{duration:3000,delay:300,easing:'ease-in-out'});an(q('.zb317 .p'),[{transform:'translateY(-4px)',opacity:1},{transform:'translateY(-4px)',opacity:1,offset:.28},{transform:'translateY(50px) rotate(20deg)',opacity:1,offset:.5},{transform:'translateY(60px)',opacity:0,offset:.52},{transform:'translateY(-4px)',opacity:0,offset:.99},{transform:'translateY(-4px)',opacity:1}],{duration:3000,delay:300,easing:'ease-in'});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 3400, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

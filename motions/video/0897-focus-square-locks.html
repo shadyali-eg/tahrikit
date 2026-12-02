@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Focus Square Locks</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .z897_v{position:relative;width:180px;height:110px;background:#16181e;border-radius:10px}.fxn .z897_f{position:absolute;left:55px;top:20px;width:70px;height:70px}.fxn .z897_f i{position:absolute;width:14px;height:14px;border:2.4px solid #f3f4f6}.fxn .z897_c1{top:0;left:0;border-right:0;border-bottom:0}.fxn .z897_c2{top:0;right:0;border-left:0;border-bottom:0}.fxn .z897_c3{bottom:0;left:0;border-right:0;border-top:0}.fxn .z897_c4{bottom:0;right:0;border-left:0;border-top:0}.fxn .z897_v b{position:absolute;left:86px;top:51px;width:8px;height:8px;border-radius:50%;background:#ff5e1a}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="z897_v"><div class="z897_f"><i class="z897_c1"></i><i class="z897_c2"></i><i class="z897_c3"></i><i class="z897_c4"></i></div><b></b></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    an(q('.z897_f'),[{transform:'scale(1.6)',opacity:.4},{transform:'scale(1)',opacity:1,offset:.5},{transform:'scale(1)',opacity:1}],{duration:3000,easing:'ease-out'});an(q('.z897_f'),[{outlineColor:'rgba(255,94,26,0)'},{outlineColor:'rgba(255,94,26,1)',offset:.5},{outlineColor:'rgba(255,94,26,0)'}],{duration:900,delay:1500,easing:'linear'});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4200, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

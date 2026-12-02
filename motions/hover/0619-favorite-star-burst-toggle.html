@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Favorite Star Burst Toggle</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .zb519{position:relative;width:80px;height:80px}.fxn .zb519 i{position:absolute;left:38px;top:38px;width:5px;height:5px;border-radius:50%;background:#f3f4f6;opacity:0}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="zb519"><svg viewBox="0 0 60 60" width="80" height="80"><path class="s" d="M30 6L37 23L55 24L41 36L46 54L30 44L14 54L19 36L5 24L23 23Z" fill="#ff5e1a" fill-opacity="0" stroke="#ff5e1a" stroke-width="4" stroke-linejoin="round"/></svg><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const K=(e,f,d,dl)=>an(e,f,{duration:d,delay:dl||0,easing:'linear'});const s=q('.zb519 .s');s.style.transformBox='fill-box';s.style.transformOrigin='center';an(s,[{fillOpacity:0,transform:'scale(1) rotate(0)'},{fillOpacity:0,offset:.15},{fillOpacity:1,transform:'scale(1.3) rotate(72deg)',offset:.35},{fillOpacity:1,transform:'scale(1) rotate(72deg)',offset:.5},{fillOpacity:1,transform:'scale(1) rotate(72deg)',offset:.8},{fillOpacity:0,transform:'scale(1) rotate(0)'}],{duration:3400,delay:200,easing:'ease-out'});qa('.zb519 i').forEach((e,i)=>{const a=i*1.047;an(e,[{opacity:1,transform:'translate(0,0)'},{opacity:0,transform:'translate('+Math.cos(a)*38+'px,'+Math.sin(a)*38+'px)'}],{duration:700,delay:700,fill:'none',easing:'ease-out'})});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 3600, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

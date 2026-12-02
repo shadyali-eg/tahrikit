@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Piggy Bank Coin Insert</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .pgb{width:210px;height:175px}.fxn .pgb .b{fill:#ff5e1a;stroke:#0d0e11;stroke-width:3}.fxn .pgb .sl{fill:#0d0e11}.fxn .pgb .co{fill:#ffd2b8;stroke:#ff8a52;stroke-width:3}.fxn .pgb .bd{transform-box:fill-box;transform-origin:50% 100%}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><svg class="pgb" viewBox="0 0 180 150"><circle class="co" cx="90" cy="14" r="12"/><g class="bd"><ellipse class="b" cx="90" cy="92" rx="52" ry="38"/><path class="b" d="M52 70L44 50L66 62Z"/><ellipse class="b" cx="140" cy="92" rx="12" ry="10"/><rect class="b" x="64" y="118" width="14" height="22" rx="4"/><rect class="b" x="102" y="118" width="14" height="22" rx="4"/><rect class="sl" x="78" y="58" width="26" height="6" rx="3"/><circle cx="118" cy="82" r="3.5" fill="#fff"/></g></svg></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    an(q('.pgb .co'),[{transform:'translateY(0)',opacity:1},{transform:'translateY(46px)',opacity:1,offset:.3},{transform:'translateY(54px) scaleX(.2)',opacity:0,offset:.36},{opacity:0}],{duration:3600,delay:300,easing:'cubic-bezier(.5,0,.8,.5)'});an(q('.pgb .bd'),[{transform:'scale(1,1)'},{transform:'scale(1,1)',offset:.34},{transform:'scale(1.06,.92)',offset:.42},{transform:'scale(.97,1.05)',offset:.52},{transform:'scale(1,1)',offset:.62},{transform:'scale(1,1)'}],{duration:3600,delay:300});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4400, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

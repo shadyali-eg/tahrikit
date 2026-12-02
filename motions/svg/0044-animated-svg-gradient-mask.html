@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Animated SVG Gradient Mask</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    :root { --font-mono: ui-monospace, Menlo, Consolas, monospace; }
+    #stage { position: relative; width: 100%; height: 220px; box-sizing: border-box; padding: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #090a0d; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script>
+    function play(stage) {
+      const fx = { id: 44, mode: "s_mask" };
+      const timers = [], rafs = [], anims = [], listeners = [];
+      const regTimer = (t) => { timers.push(t); return t; };
+      const regRaf = (r) => { rafs.push(r); return r; };
+      const regAnim = (a) => { anims.push(a); return a; };
+      const regListen = (el, ev, fn) => { el.addEventListener(ev, fn); listeners.push([el, ev, fn]); };
+      const accent = '#ff5e1a', white = '#f3f4f6', muted = '#a1a8b3', surface = '#1e2129';
+      const svgEl = (tag, attrs = {}) => {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+        return el;
+      };
+      switch (fx.mode) {
+    case 's_mask': {
+              const svg = svgEl('svg', { viewBox: '0 0 220 100', width: '220', height: '100' });
+              const defs = svgEl('defs');
+              const lg = svgEl('linearGradient', { id: 'mg-' + fx.id, x1: '0%', y1: '0%', x2: '100%', y2: '0%' });
+              const s1 = svgEl('stop', { offset: '0%', 'stop-color': '#fff' });
+              const s2 = svgEl('stop', { offset: '0%', 'stop-color': '#000' });
+              lg.append(s1, s2);
+              const mask = svgEl('mask', { id: 'mk-' + fx.id });
+              mask.appendChild(svgEl('rect', { x: 0, y: 0, width: 220, height: 100, fill: 'url(#mg-' + fx.id + ')' }));
+              defs.append(lg, mask);
+              const g = svgEl('g', { mask: 'url(#mk-' + fx.id + ')' });
+              g.append(
+                svgEl('rect', { x: 25, y: 20, width: 170, height: 60, rx: 8, fill: accent }),
+                svgEl('text', { x: 110, y: 56, 'text-anchor': 'middle', fill: '#0d0e11', 'font-family': 'JetBrains Mono, monospace', 'font-weight': '700', 'font-size': '18' })
+              );
+              g.lastChild.textContent = 'MASK REVEAL';
+              svg.append(defs, g);
+              stage.appendChild(svg);
+              const start = performance.now();
+              const tick = (now) => {
+                const t = Math.min(1, (now - start) / 1400);
+                const pct = Math.round(t * 100);
+                s1.setAttribute('offset', Math.max(0, pct - 20) + '%');
+                s2.setAttribute('offset', pct + '%');
+                if (t < 1) regRaf(requestAnimationFrame(tick));
+              };
+              regRaf(requestAnimationFrame(tick));
+              break;
+            }
+      }
+      return () => {
+        timers.forEach(clearTimeout);
+        rafs.forEach(cancelAnimationFrame);
+        anims.forEach(a => { try { a.cancel(); } catch (_) {} });
+        listeners.forEach(([el, ev, fn]) => el.removeEventListener(ev, fn));
+      };
+    }
+    
+    const MS = 2200, PAUSE = 1500; // MS = 0: the effect already runs continuously
+    const host = document.getElementById('stage');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = ""; stop = play(host); }
+    function loop() { run(); if (!still && MS) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comparative Delta Counter</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    :root { --font-mono: ui-monospace, Menlo, Consolas, monospace; }
+    #stage { position: relative; width: 100%; height: 220px; box-sizing: border-box; padding: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #090a0d; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script>
+    function play(stage) {
+      const fx = { id: 17, mode: "c_delta" };
+      const timers = [], rafs = [], anims = [], listeners = [];
+      const regTimer = (t) => { timers.push(t); return t; };
+      const regRaf = (r) => { rafs.push(r); return r; };
+      const regAnim = (a) => { anims.push(a); return a; };
+      const regListen = (el, ev, fn) => { el.addEventListener(ev, fn); listeners.push([el, ev, fn]); };
+      const accent = '#ff5e1a', white = '#f3f4f6', muted = '#a1a8b3', surface = '#1e2129';
+      const svgEl = (tag, attrs = {}) => {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+        return el;
+      };
+      switch (fx.mode) {
+    case 'c_delta': {
+              const wrap = document.createElement('div');
+              wrap.dir = 'ltr';
+              wrap.style.cssText = 'display:flex;align-items:center;gap:18px;font-family:var(--font-mono);';
+              const v1 = document.createElement('div'); v1.style.cssText = 'font-size:1.5rem;color:' + muted + ';';
+              const v2 = document.createElement('div'); v2.style.cssText = 'font-size:1.9rem;font-weight:700;color:' + white + ';';
+              const chip = document.createElement('div'); chip.style.cssText = 'font-size:0.85rem;font-weight:700;color:#0d0e11;background:' + accent + ';padding:3px 8px;border-radius:6px;';
+              wrap.append(v1, v2, chip);
+              stage.appendChild(wrap);
+              const start = performance.now();
+              const tick = (now) => {
+                const t = Math.min(1, (now - start) / 1250);
+                const e = 1 - Math.pow(1 - t, 3);
+                v1.textContent = Math.round(120 * e);
+                v2.textContent = Math.round(197 * e);
+                chip.textContent = '+' + Math.round(64 * e) + '%';
+                if (t < 1) regRaf(requestAnimationFrame(tick));
+              };
+              regRaf(requestAnimationFrame(tick));
+              break;
+            }
+      }
+      return () => {
+        timers.forEach(clearTimeout);
+        rafs.forEach(cancelAnimationFrame);
+        anims.forEach(a => { try { a.cancel(); } catch (_) {} });
+        listeners.forEach(([el, ev, fn]) => el.removeEventListener(ev, fn));
+      };
+    }
+    
+    const MS = 1900, PAUSE = 1500; // MS = 0: the effect already runs continuously
+    const host = document.getElementById('stage');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = ""; stop = play(host); }
+    function loop() { run(); if (!still && MS) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

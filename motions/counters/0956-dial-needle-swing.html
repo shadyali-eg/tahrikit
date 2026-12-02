@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dial Needle Swing</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .z956_g{width:125px;height:85px}.fxn .z956_a{fill:none;stroke:#3a3f49;stroke-width:7;stroke-linecap:round}.fxn .z956_b{fill:none;stroke:#ff5e1a;stroke-width:7;stroke-linecap:round}.fxn .z956_l{stroke:#f3f4f6;stroke-width:3.4;stroke-linecap:round}.fxn .z956_n{transform-origin:60px 66px}.fxn .z956_p{fill:#ff5e1a}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><svg viewBox="0 0 120 80" class="z956_g"><path class="z956_a" d="M14 66A46 46 0 0 1 106 66"/><path class="z956_b" d="M14 66A46 46 0 0 1 74 22"/><g class="z956_n"><line x1="60" y1="66" x2="60" y2="30" class="z956_l"/></g><circle class="z956_p" cx="60" cy="66" r="4"/></svg></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    an(q('.z956_n'),[{transform:'rotate(-90deg)'},{transform:'rotate(36deg)',offset:.55},{transform:'rotate(30deg)',offset:.7},{transform:'rotate(36deg)',offset:.82},{transform:'rotate(36deg)'}],{duration:3600,easing:'ease-in-out'});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4200, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

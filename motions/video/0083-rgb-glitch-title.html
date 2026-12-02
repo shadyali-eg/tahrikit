@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RGB Glitch Title</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .v3w{position:relative;font-size:2.2rem;font-weight:900;direction:ltr}.fxn .v3w span{display:block}.fxn .v3b,.fxn .v3c{position:absolute;inset:0;mix-blend-mode:screen}.fxn .v3b{color:#ff5e1a}.fxn .v3c{color:#2ad4ff}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="v3w"><span class="v3a">GLITCH</span><span class="v3b">GLITCH</span><span class="v3c">GLITCH</span></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[];
+    const at=(ms,f)=>{T.push(setTimeout(f,ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});A.push(a);return a};
+    const j=[0,-6,5,-3,7,0];an(q('.v3b'),j.map(x=>({transform:`translate(${x}px,${-x/3}px)`,clipPath:`inset(${Math.abs(x)*4}% 0 ${30-Math.abs(x)*3}% 0)`})),{duration:900,easing:'steps(6)',iterations:2});an(q('.v3c'),j.map(x=>({transform:`translate(${-x}px,${x/3}px)`,clipPath:`inset(${30-Math.abs(x)*3}% 0 ${Math.abs(x)*4}% 0)`})),{duration:900,easing:'steps(6)',iterations:2});an(q('.v3a'),[{opacity:0},{opacity:1}],{duration:200});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel())};
+    }
+    const MS = 2000, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

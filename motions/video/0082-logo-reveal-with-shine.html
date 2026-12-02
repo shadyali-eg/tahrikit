@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logo Reveal With Shine</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .v2c{position:absolute;width:90px;height:90px;border-radius:50%;border:3px solid #ff5e1a}.fxn .v2t{position:relative;font-weight:900;letter-spacing:.3em;font-size:1.6rem;direction:ltr}.fxn .v2s{position:absolute;width:40px;height:120%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg)}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="v2c"></div><div class="v2t">VELLOX</div><div class="v2s"></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[];
+    const at=(ms,f)=>{T.push(setTimeout(f,ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});A.push(a);return a};
+    an(q('.v2c'),[{transform:'scale(0)',opacity:1},{transform:'scale(1.8)',opacity:0}],{duration:900});an(q('.v2t'),[{opacity:0,letterSpacing:'.8em'},{opacity:1,letterSpacing:'.3em'}],{delay:300,duration:900});an(q('.v2s'),[{transform:'translateX(-120px) skewX(-20deg)'},{transform:'translateX(120px) skewX(-20deg)'}],{delay:1300,duration:700,easing:'ease-in-out'});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel())};
+    }
+    const MS = 2800, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

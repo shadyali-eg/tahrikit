@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Polygon-to-Circle Path Morph</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    :root { --font-mono: ui-monospace, Menlo, Consolas, monospace; }
+    #stage { position: relative; width: 100%; height: 220px; box-sizing: border-box; padding: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #090a0d; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script>
+    function play(stage) {
+      const fx = { id: 42, mode: "s_morph" };
+      const timers = [], rafs = [], anims = [], listeners = [];
+      const regTimer = (t) => { timers.push(t); return t; };
+      const regRaf = (r) => { rafs.push(r); return r; };
+      const regAnim = (a) => { anims.push(a); return a; };
+      const regListen = (el, ev, fn) => { el.addEventListener(ev, fn); listeners.push([el, ev, fn]); };
+      const accent = '#ff5e1a', white = '#f3f4f6', muted = '#a1a8b3', surface = '#1e2129';
+      const svgEl = (tag, attrs = {}) => {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+        return el;
+      };
+      switch (fx.mode) {
+    case 's_morph': {
+              const svg = svgEl('svg', { viewBox: '0 0 120 120', width: '116', height: '116' });
+              const poly = svgEl('polygon', { fill: 'rgba(255,94,26,0.22)', stroke: accent, 'stroke-width': '3' });
+              svg.appendChild(poly);
+              stage.appendChild(svg);
+              const N = 24;
+              const hexPts = Array.from({ length: N }, (_, i) => {
+                const a = (i / N) * Math.PI * 2;
+                const sec = Math.floor((i / N) * 6);
+                const a0 = (sec / 6) * Math.PI * 2, a1 = ((sec + 1) / 6) * Math.PI * 2;
+                const t = (i / N) * 6 - sec;
+                const x = 60 + 42 * (Math.cos(a0) * (1 - t) + Math.cos(a1) * t);
+                const y = 60 + 42 * (Math.sin(a0) * (1 - t) + Math.sin(a1) * t);
+                return [x, y];
+              });
+              const circPts = Array.from({ length: N }, (_, i) => {
+                const a = (i / N) * Math.PI * 2;
+                return [60 + 42 * Math.cos(a), 60 + 42 * Math.sin(a)];
+              });
+              const start = performance.now();
+              const tick = (now) => {
+                const raw = ((now - start) % 2400) / 1200;
+                const k = raw <= 1 ? raw : 2 - raw;
+                const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+                const pts = hexPts.map((hp, i) => [hp[0] + (circPts[i][0] - hp[0]) * e, hp[1] + (circPts[i][1] - hp[1]) * e].map(v => v.toFixed(1)).join(',')).join(' ');
+                poly.setAttribute('points', pts);
+                regRaf(requestAnimationFrame(tick));
+              };
+              regRaf(requestAnimationFrame(tick));
+              break;
+            }
+      }
+      return () => {
+        timers.forEach(clearTimeout);
+        rafs.forEach(cancelAnimationFrame);
+        anims.forEach(a => { try { a.cancel(); } catch (_) {} });
+        listeners.forEach(([el, ev, fn]) => el.removeEventListener(ev, fn));
+      };
+    }
+    
+    const MS = 0, PAUSE = 1500; // MS = 0: the effect already runs continuously
+    const host = document.getElementById('stage');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = ""; stop = play(host); }
+    function loop() { run(); if (!still && MS) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

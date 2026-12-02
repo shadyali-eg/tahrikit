@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Switch Sliders Settings Icon</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .zsl3{width:220px;height:190px}.fxn .zsl3 path,.fxn .zsl3 circle{transform-box:view-box}.fxn .zsl3 .fl path{transform-origin:20px 0}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><svg class="zsl3" viewBox="0 0 140 120"><g stroke="#4b5160" stroke-width="6" stroke-linecap="round"><path d="M20 28H120M20 60H120M20 92H120"/></g><g class="fl" stroke="#ff5e1a" stroke-width="6" stroke-linecap="round"><path class="f1" d="M20 28H60"/><path class="f2" d="M20 60H90"/><path class="f3" d="M20 92H44"/></g><circle class="k1" cx="60" cy="28" r="10" fill="#f3f4f6"/><circle class="k2" cx="90" cy="60" r="10" fill="#f3f4f6"/><circle class="k3" cx="44" cy="92" r="10" fill="#f3f4f6"/></svg></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const K=(e,f,d,dl)=>an(e,f,{duration:d,delay:dl||0,easing:'linear'});const D={duration:3600,delay:300,easing:'ease-in-out'};an(q('.zsl3 .k1'),[{transform:'translateX(0)'},{transform:'translateX(-30px)',offset:.25},{transform:'translateX(48px)',offset:.6},{transform:'translateX(0)'}],D);an(q('.zsl3 .k2'),[{transform:'translateX(0)'},{transform:'translateX(-60px)',offset:.3},{transform:'translateX(22px)',offset:.65},{transform:'translateX(0)'}],D);an(q('.zsl3 .k3'),[{transform:'translateX(0)'},{transform:'translateX(50px)',offset:.3},{transform:'translateX(-14px)',offset:.65},{transform:'translateX(0)'}],D);an(q('.zsl3 .f1'),[{transform:'scaleX(1)'},{transform:'scaleX(.25)',offset:.25},{transform:'scaleX(2.2)',offset:.6},{transform:'scaleX(1)'}],D);an(q('.zsl3 .f2'),[{transform:'scaleX(1)'},{transform:'scaleX(.143)',offset:.3},{transform:'scaleX(1.314)',offset:.65},{transform:'scaleX(1)'}],D);an(q('.zsl3 .f3'),[{transform:'scaleX(1)'},{transform:'scaleX(3.083)',offset:.3},{transform:'scaleX(.4167)',offset:.65},{transform:'scaleX(1)'}],D);
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4400, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

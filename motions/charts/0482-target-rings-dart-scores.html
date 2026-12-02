@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Target Rings Dart Scores</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .ytg{width:250px;height:200px}.fxn .ytg .rg circle,.fxn .ytg .d{transform-box:fill-box;transform-origin:center}.fxn .ytg text{fill:#f3f4f6;font:900 16px 'JetBrains Mono',monospace}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><svg class="ytg" viewBox="0 0 220 180"><g class="rg" fill="none"><circle cx="90" cy="90" r="70" stroke="#3a3f4c" stroke-width="10"/><circle cx="90" cy="90" r="50" stroke="#f3f4f6" stroke-width="10"/><circle cx="90" cy="90" r="30" stroke="#ff5e1a" stroke-width="10"/><circle cx="90" cy="90" r="10" fill="#ffb27d"/></g><g class="ds"></g><g class="sc"></g></svg></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const K=(e,f,d,dl)=>an(e,f,{duration:d,delay:dl||0,easing:'linear'});qa('.ytg .rg circle').forEach((c,i)=>an(c,[{transform:'scale(0)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:500,delay:300+i*160}));const H=[[98,84,'٩٠'],[72,100,'٥٠'],[90,92,'١٠٠']];const ds=q('.ytg .ds'),sc=q('.ytg .sc');H.forEach((h,i)=>{ds.insertAdjacentHTML('beforeend','<circle class="d" cx="'+h[0]+'" cy="'+h[1]+'" r="5" fill="#0d0e11" stroke="#ff5e1a" stroke-width="2" opacity="0"/>');sc.insertAdjacentHTML('beforeend','<text x="170" y="'+(50+i*30)+'" opacity="0">'+h[2]+'</text>')});qa('.ytg .d').forEach((d,i)=>{an(d,[{transform:'scale(3)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:260,delay:1200+i*700,easing:'cubic-bezier(.5,0,.8,.5)'});});qa('.ytg .sc text').forEach((t,i)=>an(t,[{opacity:0},{opacity:1}],{duration:300,delay:1500+i*700}));
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4200, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

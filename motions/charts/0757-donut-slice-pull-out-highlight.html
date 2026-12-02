@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Donut Slice Pull Out Highlight</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><svg viewBox="0 0 120 120" width="150" height="150"><g fill="none" stroke-width="18"><circle cx="60" cy="60" r="38" stroke="#a1a8b3" pathLength="100" stroke-dasharray="30 70" transform="rotate(-90 60 60)"/><circle class="z757_p" cx="60" cy="60" r="38" stroke="#ff5e1a" pathLength="100" stroke-dasharray="45 55" stroke-dashoffset="-30" transform="rotate(-90 60 60)"/><circle cx="60" cy="60" r="38" stroke="#f3f4f6" pathLength="100" stroke-dasharray="25 75" stroke-dashoffset="-75" transform="rotate(-90 60 60)"/></g></svg></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const a=(-90+(30+22.5)*3.6)*Math.PI/180,dx=Math.cos(a)*9,dy=Math.sin(a)*9;an(q('.z757_p'),[{transform:'translate(0,0)'},{transform:'translate(0,0)',offset:.25},{transform:'translate('+dx+'px,'+dy+'px)',offset:.45},{transform:'translate('+dx+'px,'+dy+'px)',offset:.8},{transform:'translate(0,0)'}],{duration:3200,easing:'ease-in-out'});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 3600, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

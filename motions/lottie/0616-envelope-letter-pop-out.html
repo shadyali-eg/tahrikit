@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Envelope Letter Pop Out</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><svg class="zb516" viewBox="0 0 100 90" width="130" height="117"><rect class="p" x="22" y="30" width="56" height="44" rx="3" fill="#ff5e1a"/><path d="M8 38h84v44a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="#232733" stroke="#f3f4f6" stroke-width="3"/><path class="f" d="M8 38L50 66L92 38Z" fill="#2c3140" stroke="#f3f4f6" stroke-width="3" stroke-linejoin="round"/></svg></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const K=(e,f,d,dl)=>an(e,f,{duration:d,delay:dl||0,easing:'linear'});const f=q('.zb516 .f');f.style.transformBox='fill-box';f.style.transformOrigin='top';an(f,[{transform:'scaleY(1)'},{transform:'scaleY(1)',offset:.15},{transform:'scaleY(-1)',offset:.35},{transform:'scaleY(-1)',offset:.7},{transform:'scaleY(1)',offset:.85}],{duration:3400,delay:200,easing:'ease-in-out'});an(q('.zb516 .p'),[{transform:'translateY(0)'},{transform:'translateY(0)',offset:.3},{transform:'translateY(-24px)',offset:.5},{transform:'translateY(-24px)',offset:.62},{transform:'translateY(0)',offset:.78}],{duration:3400,delay:200,easing:'ease-in-out'});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 3800, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

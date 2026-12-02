@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Segmented Ring Legend Fill</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .zb229{display:flex;align-items:center;gap:18px;direction:ltr}.fxn .zb229 ul{list-style:none;margin:0;padding:0;font:800 1rem "JetBrains Mono",monospace;color:#f3f4f6}.fxn .zb229 li{display:flex;align-items:center;gap:8px;margin:6px 0;opacity:0}.fxn .zb229 li i{width:12px;height:12px;border-radius:3px}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="zb229"><svg viewBox="0 0 100 100" width="110" height="110"><g fill="none" stroke-width="14" transform="rotate(-90 50 50)"><circle class="a" cx="50" cy="50" r="36" stroke="#ff5e1a"/><circle class="b" cx="50" cy="50" r="36" stroke="#f3f4f6"/><circle class="c" cx="50" cy="50" r="36" stroke="#4b5160"/></g></svg><ul><li><i style="background:#ff5e1a"></i>50%</li><li><i style="background:#f3f4f6"></i>30%</li><li><i style="background:#4b5160"></i>20%</li></ul></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const K=(e,f,d,dl)=>an(e,f,{duration:d,delay:dl||0,easing:'linear'});const C=2*Math.PI*36;[['a',.5,0],['b',.3,.5],['c',.2,.8]].forEach(([k,f,o],i)=>{const e=q('.zb229 .'+k);e.style.strokeDasharray=(C*f)+' '+C;e.style.strokeDashoffset=-C*o;an(e,[{strokeDasharray:'0 '+C},{strokeDasharray:(C*f)+' '+C}],{duration:900,delay:300+i*900,easing:'ease-out'});an(qa('.zb229 li')[i],[{opacity:0,transform:'translateX(-10px)'},{opacity:1,transform:'translateX(0)'}],{duration:400,delay:500+i*900});});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4000, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

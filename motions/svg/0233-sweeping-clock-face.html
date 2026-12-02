@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sweeping Clock Face</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .ck{width:170px;height:170px}.fxn .hh,.fxn .mh{transform-origin:60px 60px}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><svg class="ck" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#3a3f4b" stroke-width="3"/><g class="tk"></g><path class="sw" d="M60 60 L60 12 A48 48 0 0 1 60 12Z" fill="rgba(255,94,26,.25)"/><line class="hh" x1="60" y1="60" x2="60" y2="34" stroke="#fff" stroke-width="4" stroke-linecap="round"/><line class="mh" x1="60" y1="60" x2="60" y2="20" stroke="#ff5e1a" stroke-width="2.5" stroke-linecap="round"/><circle cx="60" cy="60" r="4" fill="#ff5e1a"/></svg></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const tk=q('.tk');for(let i=0;i<12;i++){const l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',60);l.setAttribute('x2',60);l.setAttribute('y1',i%3?12:9);l.setAttribute('y2',i%3?17:19);l.setAttribute('stroke',i%3?'#6b7280':'#a1a8b3');l.setAttribute('stroke-width',2);l.setAttribute('transform','rotate('+i*30+' 60 60)');tk.appendChild(l);an(l,[{opacity:0},{opacity:1}],{duration:200,delay:i*60})}const it=R?1:Infinity;an(q('.mh'),[{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:4000,delay:700,easing:'linear',iterations:it});an(q('.hh'),[{transform:'rotate(-60deg)'},{transform:'rotate(-30deg)'}],{duration:4000,delay:700,easing:'linear',iterations:it});const sw=q('.sw');const up=a=>{const r=a*Math.PI/180,X=60+48*Math.sin(r),Y=60-48*Math.cos(r);sw.setAttribute('d','M60 60 L60 12 A48 48 0 '+(a>180?1:0)+' 1 '+X+' '+Y+'Z')};if(R){up(200)}else{raf(now=>{up(((now-(window.__ck0||(window.__ck0=now)))/4000*360)%360)});}
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4600, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

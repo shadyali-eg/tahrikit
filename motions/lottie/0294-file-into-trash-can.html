@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>File Into Trash Can</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .trc{width:190px;height:200px}.fxn .trc .f{fill:#ffd2b8}.fxn .trc .fl{stroke:#ff5e1a;stroke-width:3;stroke-linecap:round}.fxn .trc .b{fill:#171a21;stroke:#ff5e1a;stroke-width:4}.fxn .trc .lid{fill:#ff5e1a;transform-origin:34px 72px}.fxn .trc .f,.fxn .trc .fl{transform-box:view-box}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><svg class="trc" viewBox="0 0 160 170"><rect class="f" x="58" y="10" width="44" height="56" rx="4"/><line class="fl" x1="66" y1="26" x2="94" y2="26"/><line class="fl" x1="66" y1="38" x2="94" y2="38"/><path class="b" d="M42 80h76l-7 76a8 8 0 0 1-8 7H57a8 8 0 0 1-8-7z"/><g class="lid"><rect x="34" y="66" width="92" height="12" rx="4"/><rect x="66" y="58" width="28" height="8" rx="3"/></g></svg></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const L='cubic-bezier(.5,0,.3,1)';an(q('.trc .lid'),[{transform:'rotate(0)'},{transform:'rotate(-38deg)',offset:.2},{transform:'rotate(-38deg)',offset:.6},{transform:'rotate(0)',offset:.8},{transform:'rotate(0)'}],{duration:3200,easing:L});[q('.trc .f'),...qa('.trc .fl')].forEach(e=>an(e,[{transform:'translateY(0) rotate(0)',opacity:1},{transform:'translateY(0) rotate(0)',opacity:1,offset:.15},{transform:'translateY(100px) rotate(8deg)',opacity:1,offset:.5},{transform:'translateY(100px) rotate(8deg)',opacity:0}],{duration:3200,easing:'ease-in'}));
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4000, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

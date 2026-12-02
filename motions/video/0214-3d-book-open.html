@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Book Open</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .bk{perspective:800px;width:200px;height:130px;display:flex;align-items:center;justify-content:center}.fxn .bb{position:relative;width:90px;height:120px;transform-style:preserve-3d;transform:rotateY(-20deg) rotateX(8deg);transform-origin:50% 50%}.fxn .bb>div{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d}.fxn .cv .cf2,.fxn .cv .cb2b{position:absolute;inset:0;backface-visibility:hidden;border-radius:2px 8px 8px 2px}.fxn .cf2{background:#ff5e1a;color:#0d0e11;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:1.1rem;text-align:center}.fxn .cb2b{background:#171a21;border:2px solid #ff5e1a;transform:rotateY(180deg)}.fxn .pg{background:#f3f4f6;border-radius:0 6px 6px 0;color:#0d0e11;display:flex;align-items:center;justify-content:center;font-weight:900}.fxn .g2{background:#e0e2e7}.fxn .g3{background:#cfd2d8}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="bk"><div class="bb"><div class="pg g3"></div><div class="pg g2"></div><div class="pg g1"><span>حركة</span></div><div class="cv"><div class="cf2">VELLOX<br><small>motion</small></div><div class="cb2b"></div></div></div></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const E='cubic-bezier(.65,0,.35,1)',D=4000,t=(a,b,x,y)=>an(q(a),[{transform:'rotateY(0)'},{transform:'rotateY(0)',offset:x,easing:E},{transform:'rotateY('+b+'deg)',offset:y},{transform:'rotateY('+b+'deg)'}],{duration:D,easing:'linear'});t('.cv',-165,.2,.5);t('.g1',-150,.3,.6);t('.g2',-30,.4,.65);an(q('.bb'),[{transform:'rotateY(-20deg) rotateX(8deg) translateX(0)'},{transform:'rotateY(-20deg) rotateX(8deg) translateX(0)',offset:.2,easing:E},{transform:'rotateY(-8deg) rotateX(10deg) translateX(46px)',offset:.55},{transform:'rotateY(-8deg) rotateX(10deg) translateX(46px)'}],{duration:D,easing:'linear'});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4600, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

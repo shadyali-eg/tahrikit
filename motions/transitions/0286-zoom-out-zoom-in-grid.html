@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zoom Out Zoom In Grid</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .zgd{width:244px;height:174px;overflow:hidden;border-radius:6px;background:#0d0e11;outline:2px solid #222630}.fxn .zgd .g{width:244px;height:174px;display:grid;grid-template-columns:120px 120px;grid-template-rows:85px 85px;gap:4px;transform-origin:0 0}.fxn .zgd i{display:flex;align-items:center;justify-content:center;font:900 2rem 'Cairo',sans-serif;font-style:normal;color:#0d0e11;background:#ff5e1a}.fxn .zgd i:nth-child(2){background:#ff8a52}.fxn .zgd i:nth-child(3){background:#ffb08a}.fxn .zgd i:nth-child(4){background:#ffd2b8}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="zgd"><div class="g"><i>1</i><i>2</i><i>3</i><i>4</i></div></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const a='translate(0px,0px) scale(2.03)',m='translate(0px,0px) scale(1)',z='translate(-251px,-181px) scale(2.03)';an(q('.zgd .g'),[{transform:a},{transform:a,offset:.2},{transform:m,offset:.4},{transform:m,offset:.5},{transform:z,offset:.7},{transform:z}],{duration:5000,easing:'cubic-bezier(.6,0,.3,1)'});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 5600, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

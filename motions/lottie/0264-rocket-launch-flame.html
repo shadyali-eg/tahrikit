@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rocket Launch Flame</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .rk{position:relative;width:120px;height:170px;overflow:hidden}.fxn .rk .ro{position:absolute;left:30px;top:40px;width:60px;height:100px}.fxn .rk .s{position:absolute;width:2px;height:14px;background:#6b7280}.fxn .rk .s1{left:14px;top:0}.fxn .rk .s2{left:98px;top:20px}.fxn .rk .s3{left:60px;top:90px}.fxn .rk .fl2{transform-origin:30px 70px}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="rk"><i class="s s1"></i><i class="s s2"></i><i class="s s3"></i><svg class="ro" viewBox="0 0 60 100"><path class="fl2" d="M24 70Q30 100 36 70Z" fill="#ffd2b8"/><path d="M30 6Q46 24 42 62H18Q14 24 30 6Z" fill="#fff"/><circle cx="30" cy="34" r="6" fill="#ff5e1a"/><path d="M18 50L8 66L18 62ZM42 50L52 66L42 62Z" fill="#ff5e1a"/></svg></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const it=R?1:Infinity;an(q('.ro'),[{transform:'translate(0,0)'},{transform:'translate(-1px,1px)',offset:.08},{transform:'translate(1px,-1px)',offset:.16},{transform:'translate(-1px,0)',offset:.24},{transform:'translate(0,0)',offset:.3},{transform:'translateY(-190px)',offset:.8,easing:'cubic-bezier(.5,0,1,.6)'},{transform:'translateY(-190px)'}],{duration:3000,easing:'linear',iterations:it});an(q('.fl2'),[{transform:'scaleY(.6)'},{transform:'scaleY(1.5)'}],{duration:130,direction:'alternate',iterations:Infinity});qa('.s').forEach((s,i)=>an(s,[{transform:'translateY(-20px)',opacity:0},{transform:'translateY(190px)',opacity:1}],{duration:700,delay:900+i*180,iterations:R?1:Infinity,easing:'linear'}));
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 3800, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

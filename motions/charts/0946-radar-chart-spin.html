@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Radar Chart Spin</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .z946_c{width:145px;height:135px}.fxn .z946_o{fill:none;stroke:#3a3f49;stroke-width:1.6}.fxn .z946_f{fill:rgba(255,94,26,.45);stroke:#ff5e1a;stroke-width:2.4;transform-origin:70px 65px}.fxn .z946_g{transform-origin:70px 65px}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><svg viewBox="0 0 140 130" class="z946_c"><g class="z946_g"><polygon class="z946_o" points="70,10 122,40 122,90 70,120 18,90 18,40"/><polygon class="z946_o" points="70,32 105,50 105,80 70,98 35,80 35,50"/><polygon class="z946_f" points="70,20 112,45 100,85 70,110 30,82 40,45"/></g></svg></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    an(q('.z946_g'),[{transform:'rotate(0deg)'},{transform:'rotate(60deg)',offset:.7},{transform:'rotate(60deg)'}],{duration:3600,easing:'ease-in-out'});an(q('.z946_f'),[{transform:'scale(0)',opacity:0},{transform:'scale(1)',opacity:1,offset:.35},{transform:'scale(1)',opacity:1}],{duration:3600,easing:'cubic-bezier(.2,.9,.2,1)'});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4400, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gradient Area Chart Sweep</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    :root { --font-mono: ui-monospace, Menlo, Consolas, monospace; }
+    #stage { position: relative; width: 100%; height: 220px; box-sizing: border-box; padding: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #090a0d; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script>
+    function play(stage) {
+      const fx = { id: 24, mode: "g_area" };
+      const timers = [], rafs = [], anims = [], listeners = [];
+      const regTimer = (t) => { timers.push(t); return t; };
+      const regRaf = (r) => { rafs.push(r); return r; };
+      const regAnim = (a) => { anims.push(a); return a; };
+      const regListen = (el, ev, fn) => { el.addEventListener(ev, fn); listeners.push([el, ev, fn]); };
+      const accent = '#ff5e1a', white = '#f3f4f6', muted = '#a1a8b3', surface = '#1e2129';
+      const svgEl = (tag, attrs = {}) => {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+        return el;
+      };
+      switch (fx.mode) {
+    case 'g_area': {
+              const svg = svgEl('svg', { viewBox: '0 0 240 120', width: '240', height: '120' });
+              const defs = svgEl('defs');
+              const grad = svgEl('linearGradient', { id: 'ag-' + fx.id, x1: 0, y1: 0, x2: 0, y2: 1 });
+              grad.append(svgEl('stop', { offset: '0%', 'stop-color': accent, 'stop-opacity': '0.45' }), svgEl('stop', { offset: '100%', 'stop-color': accent, 'stop-opacity': '0' }));
+              const clip = svgEl('clipPath', { id: 'ac-' + fx.id });
+              const clipRect = svgEl('rect', { x: 0, y: 0, width: 0, height: 120 });
+              clip.appendChild(clipRect);
+              defs.append(grad, clip);
+              const g = svgEl('g', { 'clip-path': 'url(#ac-' + fx.id + ')' });
+              g.append(
+                svgEl('path', { d: 'M10 105 L10 85 Q65 40 120 65 T230 25 L230 105 Z', fill: 'url(#ag-' + fx.id + ')' }),
+                svgEl('path', { d: 'M10 85 Q65 40 120 65 T230 25', fill: 'none', stroke: accent, 'stroke-width': '3' })
+              );
+              svg.append(defs, g);
+              stage.appendChild(svg);
+              regAnim(clipRect.animate([{ width: 0 }, { width: 240 }], { duration: 1200, easing: 'cubic-bezier(0.16,1,0.3,1)', fill: 'forwards' }));
+              break;
+            }
+      }
+      return () => {
+        timers.forEach(clearTimeout);
+        rafs.forEach(cancelAnimationFrame);
+        anims.forEach(a => { try { a.cancel(); } catch (_) {} });
+        listeners.forEach(([el, ev, fn]) => el.removeEventListener(ev, fn));
+      };
+    }
+    
+    const MS = 2000, PAUSE = 1500; // MS = 0: the effect already runs continuously
+    const host = document.getElementById('stage');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = ""; stop = play(host); }
+    function loop() { run(); if (!still && MS) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

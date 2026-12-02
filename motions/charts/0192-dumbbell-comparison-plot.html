@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dumbbell Comparison Plot</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .db{display:grid;gap:12px;direction:rtl}.fxn .db .r{display:flex;align-items:center;gap:12px;font-size:.78rem;font-weight:700;color:#a1a8b3}.fxn .db .r span{width:64px}.fxn .db .tr{position:relative;width:196px;height:12px;direction:ltr}.fxn .db i{position:absolute;top:0;display:block}.fxn .db .d0,.fxn .db .d1{width:12px;height:12px;border-radius:50%}.fxn .db .d0{background:#6b7280}.fxn .db .d1{background:#ff5e1a}.fxn .db .ln{top:5px;height:2px;background:#3a3f4b}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="db"><div class="r"><span>القاهرة</span><div class="tr"><i class="ln" style="left:42px;width:87px;transform-origin:left"></i><i class="d0" style="left:36px"></i><i class="d1" data-dx="-87" style="left:123px"></i></div></div><div class="r"><span>الإسكندرية</span><div class="tr"><i class="ln" style="left:67px;width:74px;transform-origin:left"></i><i class="d0" style="left:61px"></i><i class="d1" data-dx="-74" style="left:135px"></i></div></div><div class="r"><span>الجيزة</span><div class="tr"><i class="ln" style="left:76px;width:38px;transform-origin:right"></i><i class="d0" style="left:108px"></i><i class="d1" data-dx="38" style="left:70px"></i></div></div><div class="r"><span>أسوان</span><div class="tr"><i class="ln" style="left:34px;width:65px;transform-origin:left"></i><i class="d0" style="left:28px"></i><i class="d1" data-dx="-65" style="left:93px"></i></div></div></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    qa('.db .r').forEach((r,i)=>{const d=i*350;an(r.querySelector('.d0'),[{opacity:0,transform:'scale(0)'},{opacity:1,transform:'scale(1)'}],{duration:400,delay:200+d});an(r.querySelector('.ln'),[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:700,delay:500+d});const e=r.querySelector('.d1');an(e,[{opacity:0,transform:'translateX('+e.dataset.dx+'px)'},{opacity:1,transform:'translateX(0)'}],{duration:700,delay:500+d})});if(!R)an(q('.db'),[{opacity:1},{opacity:1,offset:.9},{opacity:0}],{duration:3600,easing:'linear'});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 3800, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Water Drop Ripple Fill</title>
+  <style>
+    html,body{margin:0;height:100%;background:#0d0e11;overflow:hidden}
+    #stage{position:relative;width:100%;height:100vh;min-height:220px;overflow:hidden;background:#090a0d}
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script>
+const T=[];
+
+const S=document.getElementById('stage');
+const B=document.createElement('div');
+B.style.cssText='position:absolute;left:50%;top:50%;width:400px;height:220px;margin:-110px 0 0 -200px;overflow:hidden;background:#0d0e11;direction:'+(document.documentElement.lang==='ar'?'rtl':'ltr')+';';
+S.appendChild(B);
+function fit(){const s=Math.min(innerWidth/400,innerHeight/220);B.style.transform='scale('+s+')';}
+fit();addEventListener('resize',fit);
+const AC='#ff5e1a',W='#f3f4f6',MU='#a1a8b3',SF='#1e2129',DK='#0d0e11';
+const AR=document.documentElement.lang==='ar';
+let TM=[],GEN=0;
+function clr(){TM.forEach(clearTimeout);TM=[];GEN++;B.innerHTML='';}
+let FB=1.3;
+function el(t,css,txt,p){const e=document.createElement(t);css=(css||'').replace(/font:(\d+) (\d+(?:\.\d+)?)px/,(m,w,s)=>{s=+s;s=s<=22?s*FB:s<=34?s*(1+(FB-1)*.4):s;return 'font:'+w+' '+s.toFixed(1)+'px';});if(AR)css=css.replace('system-ui,sans-serif',"'Cairo',system-ui,sans-serif");e.style.cssText=css;if(txt!=null)e.textContent=txt;(p||B).appendChild(e);return e;}
+function an(e,k,o){return e.animate(k,Object.assign({fill:'both',easing:'cubic-bezier(.16,1,.3,1)'},o||{}));}
+function at(ms,f){const g=GEN;TM.push(setTimeout(()=>{if(g===GEN)f();},ms));}
+function tw(ms,f,delay){const g=GEN;const st=performance.now()+(delay||0);(function s(n){if(g!==GEN)return;const p=Math.max(0,Math.min(1,(n-st)/ms));f(p,p*ms);if(n-st<ms)requestAnimationFrame(s);})(performance.now());}
+function U(s){return AR?s.split(' '):s.split('');}
+function cv(){const c=el('canvas','position:absolute;left:0;top:0');c.width=400;c.height=220;return c.getContext('2d');}
+function run(b){clr();const d=b();TM.push(setTimeout(()=>run(b),d+1200));}
+const ez=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+const NS='http://www.w3.org/2000/svg';
+function sv(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||B).appendChild(e);return e;}
+function svg(){const s=sv('svg',{viewBox:'0 0 400 220',width:400,height:220});s.style.cssText='position:absolute;left:0;top:0';return s;}
+
+function rowEl(top,fe,fa,ge,ga){return el('div','position:absolute;left:0;right:0;top:'+top+'px;display:flex;justify-content:center;align-items:baseline;gap:'+(AR?ga:ge)+'px;font:900 '+(AR?fa:fe)+'px system-ui,sans-serif;color:'+W+';white-space:pre');}
+function scn(){const c='position:absolute;left:0;top:0;width:400px;height:220px;display:flex;align-items:center;justify-content:center;font:900 44px system-ui,sans-serif;';const a=el('div',c+'background:'+SF+';color:'+W,T[0]);const b=el('div',c+'background:'+AC+';color:'+DK,T[1]);return [a,b];}
+function dr(p,dl,du,e){const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;return an(p,[{strokeDashoffset:L},{strokeDashoffset:0}],{delay:dl,duration:du,easing:e||'cubic-bezier(.65,0,.35,1)'});}
+function ST(c,w){return {fill:'none',stroke:c,'stroke-width':w||4,'stroke-linecap':'round','stroke-linejoin':'round'};}
+function units(r,u){return u.map(x=>el('span','display:inline-block',x,r));}
+
+const TO=(e,x,y)=>{e.style.transformOrigin=x+'px '+y+'px';return e;};
+run(()=>{const s=svg();const wt=sv('rect',{x:152,y:150,width:96,height:50,fill:'#2f6fb5','fill-opacity':.85},s);sv('path',Object.assign({d:'M150,70 L156,194 Q200,206 244,194 L250,70'},ST(W,5)),s);
+[0,1].forEach(i=>{const d=sv('path',{d:'M0,-16 C10,-2 10,6 0,8 C-10,6 -10,-2 0,-16 Z',fill:'#6db3ff'},s);d.style.transform='translate(200px,0px)';an(d,[{transform:'translate(200px,-10px)',opacity:1},{transform:'translate(200px,'+(138-i*12)+'px)',opacity:1,offset:.9},{transform:'translate(200px,'+(138-i*12)+'px)',opacity:0}],{delay:300+i*1700,duration:900,easing:'cubic-bezier(.5,0,.9,.6)'});
+for(let k=0;k<2;k++){const r=sv('ellipse',Object.assign({cx:200,cy:150-i*12,rx:30,ry:7},ST('#9fd0ff',3)),s);r.style.transformBox='fill-box';r.style.transformOrigin='center';an(r,[{transform:'scale(.1)',opacity:.9},{transform:'scale(1.3)',opacity:0}],{delay:1150+i*1700+k*250,duration:900,easing:'ease-out'});}});
+an(wt,[{transform:'translateY(0)'},{transform:'translateY(-12px)'},{transform:'translateY(-24px)'}],{delay:1150,duration:2200,easing:'steps(2,end)'});return 4800;});
+  </script>
+</body>
+</html>

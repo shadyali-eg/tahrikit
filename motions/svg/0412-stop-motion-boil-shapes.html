@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stop-Motion Boil Shapes</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .zsb{width:330px;height:120px}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><svg class="zsb" viewBox="0 0 330 120"><path class="p1" fill="none" stroke="#ff5e1a" stroke-width="4" stroke-linejoin="round"/><path class="p2" fill="none" stroke="#f3f4f6" stroke-width="4" stroke-linejoin="round"/><path class="p3" fill="none" stroke="#ffd2b8" stroke-width="4" stroke-linejoin="round"/></svg></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const K=(e,f,d,dl)=>an(e,f,{duration:d,delay:dl||0,easing:'linear'});const sh=[[(a)=>[55+Math.cos(a)*34,60+Math.sin(a)*34],16],[null,16]];const rnd=(i,f)=>Math.sin(i*91.7+f*37.3)*43758.5453%1;const pts=[];const shapes=[[55,60,'c'],[165,60,'s'],[275,60,'t']];const base=(s,k)=>{const n=16,o=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;let x,y;if(s=='c'){x=Math.cos(a)*34;y=Math.sin(a)*34}else if(s=='s'){const m=Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a)));x=Math.cos(a)/m*32;y=Math.sin(a)/m*32}else{const t=i/n*3,e=Math.floor(t),f=t-e,P=[[0,-38],[36,30],[-36,30]],A=P[e%3],B=P[(e+1)%3];x=A[0]+(B[0]-A[0])*f;y=A[1]+(B[1]-A[1])*f}o.push([x,y])}return o};const draw=(f,j)=>{shapes.forEach((s,si)=>{const o=base(s[2]);const d=o.map((p,i)=>(i?'L':'M')+(s[0]+p[0]+(j?rnd(i+si*20,f)*j:0)).toFixed(1)+' '+(s[1]+p[1]+(j?rnd(i+7+si*20,f+3)*j:0)).toFixed(1)).join('')+'Z';q('.p'+(si+1)).setAttribute('d',d)})};draw(0,0);for(let f=0;f<22;f++)at(300+f*130,()=>draw(f,5));at(300+22*130,()=>draw(0,0));
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 3800, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

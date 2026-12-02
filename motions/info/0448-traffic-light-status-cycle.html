@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Traffic Light Status Cycle</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .ztl{display:flex;align-items:center;gap:20px}.fxn .ztl .b{width:64px;padding:10px;border-radius:18px;background:#1c2029;border:2px solid #2a2e38;display:grid;gap:8px}.fxn .ztl .b i{width:44px;height:44px;border-radius:50%;background:#2a2e38;display:block}.fxn .ztl .tx2{font:900 1.6rem 'Cairo',sans-serif;color:#f3f4f6;min-width:90px}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="ztl"><div class="b"><i class="r"></i><i class="y"></i><i class="g"></i></div><b class="tx2">توقف</b></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const K=(e,f,d,dl)=>an(e,f,{duration:d,delay:dl||0,easing:'linear'});const L=qa('.ztl .b i'),lb=q('.ztl .tx2');const cl=['#ff5e1a','#ffd23a','#7bd88f'],tx=['توقف','استعد','انطلق'];cl.forEach((c,i)=>{const d=300+i*1200;an(L[i],[{background:'#2a2e38',boxShadow:'none'},{background:c,boxShadow:'0 0 18px '+c,offset:.1},{background:c,boxShadow:'0 0 18px '+c,offset:.9},{background:i==2?c:'#2a2e38',boxShadow:i==2?'0 0 18px '+c:'none'}],{duration:1200,delay:d,easing:'linear'});at(d,()=>{lb.textContent=tx[i];an(lb,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:260})})});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4400, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

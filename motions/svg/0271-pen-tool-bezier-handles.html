@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pen Tool Bezier Handles</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .zpt{width:270px;height:158px}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><svg class="zpt" viewBox="0 0 240 140"><path class="cu" fill="none" stroke="#ff5e1a" stroke-width="3"/><path class="hl" fill="none" stroke="#6b7280" stroke-width="1.5"/><g class="an"></g></svg></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const cu=q('.cu'),hl=q('.hl'),g=q('.an'),NS='http://www.w3.org/2000/svg';const dots=[0,1,2,3].map(i=>{const c=document.createElementNS(NS,i%3?'circle':'rect');if(i%3){c.setAttribute('r',5);c.setAttribute('fill','#fff')}else{c.setAttribute('width',9);c.setAttribute('height',9);c.setAttribute('fill','#ff5e1a')}g.appendChild(c);return c});let t0=null;raf(now=>{if(t0===null)t0=now;const t=R?1:(now-t0)/1000;const P0=[24,110],P3=[216,110],P1=[70+Math.sin(t*1.3)*30,20+Math.cos(t*1.1)*18],P2=[170+Math.cos(t*1.2)*30,20+Math.sin(t*1.4)*18];cu.setAttribute('d','M'+P0+'C'+P1+' '+P2+' '+P3);hl.setAttribute('d','M'+P0+'L'+P1+'M'+P3+'L'+P2);[P0,P1,P2,P3].forEach((p,i)=>{if(i%3){dots[i].setAttribute('cx',p[0]);dots[i].setAttribute('cy',p[1])}else{dots[i].setAttribute('x',p[0]-4.5);dots[i].setAttribute('y',p[1]-4.5)}})});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4600, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bar Chart Race</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .br{position:relative;width:240px;height:150px;direction:ltr}.fxn .br .r{position:absolute;left:0;height:22px;display:flex;align-items:center;transition:transform .7s cubic-bezier(.2,.8,.2,1)}.fxn .br .r i{display:block;height:100%;border-radius:0 4px 4px 0;background:#ff5e1a;transition:width .7s linear}.fxn .br .r b{margin-left:6px;font:700 .65rem monospace;color:#fff}.fxn .br .r span{position:absolute;left:4px;font:700 .62rem 'Cairo',sans-serif;color:#0d0e11}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="br"></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const box=q('.br'),N=['A','B','C','D','E'];const v=[40,60,30,50,20];const rs=N.map((n,i)=>{const r=document.createElement('div');r.className='r';r.innerHTML='<i></i><span>'+n+'</span><b></b>';box.appendChild(r);return r});const upd=()=>{const o=v.map((a,i)=>i).sort((a,b)=>v[b]-v[a]);rs.forEach((r,i)=>{const p=o.indexOf(i);r.style.transform='translateY('+p*28+'px)';r.querySelector('i').style.width=v[i]*2+'px';r.querySelector('b').textContent=Math.round(v[i])})};upd();if(!R){const id=setInterval(()=>{for(let i=0;i<5;i++)v[i]=Math.min(100,v[i]+Math.random()*(i==2?30:14));if(v.some(a=>a>=100)){for(let i=0;i<5;i++)v[i]=20+Math.random()*40}upd()},800);F.push(()=>clearInterval(id))}
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 6400, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

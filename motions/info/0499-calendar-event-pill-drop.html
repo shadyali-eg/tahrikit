@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendar Event Pill Drop</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .yce{position:relative;width:260px;direction:rtl}.fxn .yce .g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.fxn .yce .g i{height:34px;border-radius:6px;background:#1c2029;font:700 .75rem 'Cairo',sans-serif;color:#6b7280;font-style:normal;padding:3px 5px}.fxn .yce .ev{position:absolute;left:calc(100%/7*2 + 4px);top:-4px;width:calc(100%/7*2 - 4px);padding:5px 6px;border-radius:8px;background:#ff5e1a;color:#0d0e11;font:800 .75rem 'Cairo',sans-serif;text-align:center;opacity:0;white-space:nowrap;overflow:hidden}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="yce"><div class="g"></div><div class="ev">اجتماع ١٠:٠٠</div></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const K=(e,f,d,dl)=>an(e,f,{duration:d,delay:dl||0,easing:'linear'});const g=q('.yce .g');for(let i=1;i<=14;i++)g.insertAdjacentHTML('beforeend','<i>'+i+'</i>');q('.yce .ev').style.cssText='left:auto;right:calc(100%/7*3 + 2px);top:42px;width:calc(100%/7*2);';an(q('.yce .ev'),[{opacity:0,transform:'translateY(-90px) scale(1.2)'},{opacity:1,transform:'translateY(0) scale(1)',offset:.6},{opacity:1,transform:'translateY(-10px) scale(1)',offset:.78},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:1200,delay:600,easing:'cubic-bezier(.5,0,.8,.5)'});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4000, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

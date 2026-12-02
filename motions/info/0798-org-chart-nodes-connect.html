@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Org Chart Nodes Connect</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .z798_o{display:grid;justify-items:center}.fxn .z798_o>b{background:#ff5e1a;color:#0d0e11;padding:6px 18px;border-radius:8px;font-weight:900}.fxn .z798_o>div{display:flex;gap:30px}.fxn .z798_o i{font-style:normal;background:#16181e;border:1px solid #2a2d36;padding:5px 11px;border-radius:7px;font-weight:700;font-size:.8rem;opacity:0}.fxn .z798_l{stroke-dasharray:100}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="z798_o"><b>CEO</b><svg viewBox="0 0 200 30" width="200" height="30"><path class="z798_l" pathLength="100" d="M100 0V14M30 14H170M30 14V30M100 14V30M170 14V30" fill="none" stroke="#a1a8b3" stroke-width="2"/></svg><div><i>Dev</i><i>Design</i><i>Video</i></div></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    an(q('.z798_o>b'),[{transform:'scale(0)'},{transform:'scale(1)',offset:.1},{transform:'scale(1)',offset:.9},{transform:'scale(0)'}],{duration:3800,easing:'linear'});an(q('.z798_l'),[{strokeDashoffset:100},{strokeDashoffset:100,offset:.12},{strokeDashoffset:0,offset:.4},{strokeDashoffset:0,offset:.9},{strokeDashoffset:100}],{duration:3800,easing:'linear'});qa('.z798_o i').forEach((e,k)=>an(e,[{opacity:0,transform:'translateY(8px)'},{opacity:0,transform:'translateY(8px)',offset:.4+k*.07},{opacity:1,transform:'translateY(0)',offset:.5+k*.07},{opacity:1,offset:.9},{opacity:0}],{duration:3800,easing:'linear'}));
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4000, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

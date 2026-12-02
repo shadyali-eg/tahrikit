@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Envelope Outline Draw Open</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .z782_l{stroke-dasharray:100}.fxn .z782_f{transform-box:fill-box;transform-origin:50% 0}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><svg viewBox="0 0 120 100" width="150" height="125"><rect class="z782_l" x="14" y="24" width="92" height="62" rx="6" fill="none" stroke="#f3f4f6" stroke-width="3" pathLength="100"/><rect class="z782_m" x="30" y="40" width="60" height="30" rx="3" fill="#ff5e1a" opacity="0"/><path class="z782_f" d="M14 30L60 62L106 30" fill="#16181e" stroke="#ff5e1a" stroke-width="3" stroke-linejoin="round"/></svg></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    an(q('.z782_l'),[{strokeDashoffset:100},{strokeDashoffset:0,offset:.3},{strokeDashoffset:0,offset:.9},{strokeDashoffset:100}],{duration:3600,easing:'linear'});an(q('.z782_f'),[{transform:'scaleY(1)'},{transform:'scaleY(1)',offset:.35},{transform:'scaleY(-1)',offset:.5},{transform:'scaleY(-1)',offset:.8},{transform:'scaleY(1)',offset:.92}],{duration:3600,easing:'ease-in-out'});an(q('.z782_m'),[{opacity:0,transform:'translateY(12px)'},{opacity:0,transform:'translateY(12px)',offset:.45},{opacity:1,transform:'translateY(-10px)',offset:.6},{opacity:1,transform:'translateY(-10px)',offset:.8},{opacity:0}],{duration:3600,easing:'linear'});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 3800, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

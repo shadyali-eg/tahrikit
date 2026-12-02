@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Circuit Pulse Trace</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .cpt{width:290px;height:160px}
+    .fxn .cpt .t{stroke-dasharray:1;stroke-dashoffset:1}
+    .fxn .cpt .pl{filter:drop-shadow(0 0 7px #ff5e1a)}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><svg class="cpt" viewBox="0 0 280 150"><g fill="none" stroke="#3a3f4c" stroke-width="2.4" stroke-linecap="round"><path class="t" d="M20 40 H90 V90 H170 V40 H250"/><path class="t" d="M20 110 H70 V70 H130 V120 H210 V70 H250"/></g><g class="nd" fill="#0d0e11" stroke="#6b7280" stroke-width="2.4"><circle cx="90" cy="40" r="6"/><circle cx="170" cy="90" r="6"/><circle cx="70" cy="110" r="6"/><circle cx="210" cy="70" r="6"/></g><circle class="pl" cx="20" cy="40" r="5" fill="#ff5e1a"/></svg></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const K=(e,f,d,dl)=>an(e,f,{duration:d,delay:dl||0,easing:'linear'});const ts=qa('.cpt .t'),pl=q('.cpt .pl');ts.forEach((p,i)=>{p.setAttribute('pathLength','1');an(p,[{strokeDashoffset:1,stroke:'#3a3f4c'},{strokeDashoffset:0,stroke:'#6b7280'}],{duration:1200,delay:250+i*220,easing:'ease-out'})});qa('.cpt .nd').forEach((c,i)=>an(c,[{fill:'#0d0e11',stroke:'#6b7280'},{fill:'#ff5e1a',stroke:'#ff5e1a',offset:.5},{fill:'#0d0e11',stroke:'#6b7280'}],{duration:900,delay:1500+i*350}));const p0=ts[0],L=p0.getTotalLength(),pts=[];for(let i=0;i<=30;i++)pts.push(p0.getPointAtLength(L*i/30));an(pl,pts.map((pt,i)=>({transform:'translate('+(pt.x-20)+'px,'+(pt.y-40)+'px)',offset:i/30})),{duration:2200,delay:1500,easing:'linear'});an(pl,[{opacity:1},{opacity:0}],{duration:300,delay:3700});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4400, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

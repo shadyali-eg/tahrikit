@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Approved Stamp Slam</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .yap{position:relative;width:240px;height:180px;display:grid;place-items:center}.fxn .yap .pp{width:170px;height:140px;background:#f3f4f6;border-radius:6px;padding:16px;display:grid;gap:12px;align-content:start}.fxn .yap .pp u{height:8px;border-radius:4px;background:#c9ccd3}.fxn .yap .sm{position:absolute;padding:6px 16px;border:5px solid #ff5e1a;border-radius:10px;color:#ff5e1a;font:900 1.6rem 'Cairo',sans-serif;transform:rotate(-12deg);background:rgba(255,255,255,.0)}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="yap"><div class="pp"><u></u><u></u><u></u></div><div class="sm">تمت الموافقة</div></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const K=(e,f,d,dl)=>an(e,f,{duration:d,delay:dl||0,easing:'linear'});const sm=q('.yap .sm');an(sm,[{transform:'rotate(-12deg) scale(3.4)',opacity:0},{transform:'rotate(-12deg) scale(3.4)',opacity:0,offset:.1},{transform:'rotate(-12deg) scale(.92)',opacity:1,offset:.28},{transform:'rotate(-12deg) scale(1)',opacity:.92,offset:.36},{transform:'rotate(-12deg) scale(1)',opacity:.92}],{duration:1400,delay:500,easing:'cubic-bezier(.5,0,.8,.5)'});an(q('.yap'),[{transform:'translate(0,0)'},{transform:'translate(0,0)',offset:.28},{transform:'translate(-5px,4px)',offset:.34},{transform:'translate(4px,-3px)',offset:.42},{transform:'translate(0,0)',offset:.5},{transform:'translate(0,0)'}],{duration:1400,delay:500});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 3800, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

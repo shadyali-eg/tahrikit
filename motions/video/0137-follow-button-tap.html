@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Follow Button Tap</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .fb{position:relative;width:200px;height:100px;display:grid;place-items:center}.fxn .btn{position:relative;overflow:hidden;width:170px;height:48px;border-radius:999px;border:2px solid #ff5e1a;display:grid;place-items:center;font-weight:900}.fxn .btn .fill{position:absolute;inset:0;background:#ff5e1a;transform-origin:right;transform:scaleX(0)}.fxn .btn span{position:absolute;color:#f3f4f6}.fxn .btn .b{opacity:0;color:#0d0e11}.fxn .cur{position:absolute;left:120px;top:70px;width:22px;height:22px;border-radius:50%;background:rgba(243,244,246,.9);box-shadow:0 0 0 6px rgba(243,244,246,.2)}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="fb"><div class="btn"><div class="fill"></div><span class="a">متابعة</span><span class="b">تمت المتابعة ✓</span></div><i class="cur"></i></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    an(q('.cur'),[{transform:'translate(60px,60px)',opacity:0},{transform:'translate(0,0)',opacity:1}],{duration:700,delay:100});
+    an(q('.cur'),[{transform:'scale(1)'},{transform:'scale(.7)'},{transform:'scale(1)'}],{duration:260,delay:850});an(q('.btn'),[{transform:'scale(1)'},{transform:'scale(.95)'},{transform:'scale(1)'}],{duration:300,delay:850});
+    an(q('.fill'),[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:500,delay:950});an(q('.a'),[{opacity:1},{opacity:0}],{duration:200,delay:1000});an(q('.b'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:350,delay:1250});
+    an(q('.cur'),[{opacity:1},{opacity:0}],{duration:300,delay:1500});an(q('.fb'),[{opacity:1},{opacity:0}],{duration:350,delay:2500,easing:'ease-in'});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 3200, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

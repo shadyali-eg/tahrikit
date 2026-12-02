@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Karaoke Caption Pop</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .kcp{width:290px;text-align:center;direction:ltr}
+    .fxn .kcp .cap{font:900 1.5rem 'Cairo',sans-serif;line-height:1.5;color:#6b7280}
+    .fxn .kcp .cap span{transition:none}
+    .fxn .kcp .prog{height:5px;border-radius:3px;background:#232733;margin:14px 10px 10px;overflow:hidden}
+    .fxn .kcp .prog i{display:block;height:100%;width:0;background:#ff5e1a}
+    .fxn .kcp .wv{display:flex;gap:3px;justify-content:center;height:26px;align-items:flex-end}
+    .fxn .kcp .wv u{width:3px;background:#3a3f4c;border-radius:2px;height:6px}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="kcp"><div class="cap"><span>Motion</span> <span>explains</span> <span>state</span> <span>instantly</span></div><div class="prog"><i></i></div><div class="wv"></div></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const K=(e,f,d,dl)=>an(e,f,{duration:d,delay:dl||0,easing:'linear'});const caps=qa('.kcp .cap span'),wv=q('.kcp .wv');for(let i=0;i<28;i++)wv.appendChild(document.createElement('u'));const ws=qa('.kcp .wv u');caps.forEach((c,i)=>{an(c,[{color:'#6b7280'},{color:'#ff5e1a',offset:.4},{color:'#ff5e1a',offset:.9},{color:'#6b7280'}],{duration:1100,delay:400+i*620,easing:'linear'})});an(q('.kcp .prog i'),[{width:'0%'},{width:'100%'}],{duration:2900,delay:300,easing:'linear'});raf(()=>{const t=performance.now()/1000;ws.forEach((u,i)=>{const h=6+18*Math.abs(Math.sin(t*3.2+i*0.55))*Math.abs(Math.sin(t*0.8+i*0.2));u.style.height=h+'px';u.style.background=i%4===0?'#ff5e1a':'#3a3f4c'})});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4600, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Depth Parallax Layers</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .pl{position:relative;width:260px;height:150px;overflow:hidden;border-radius:12px;background:linear-gradient(#0d0e11,#1a1410);border:1px solid #2a2e38}.fxn .pl .sun{position:absolute;left:50%;top:28px;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:#ff5e1a;box-shadow:0 0 40px rgba(255,94,26,.6)}.fxn .pl .ly{position:absolute;left:-16%;bottom:0;width:132%;height:100%}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="pl"><div class="sun"></div><svg class="ly" viewBox="0 0 300 150" preserveAspectRatio="none" data-d="0"><path fill="#171a21" d="M0 150 V90 Q75 60 150 85 T300 70 V150Z"/></svg><svg class="ly" viewBox="0 0 300 150" preserveAspectRatio="none" data-d="10"><path fill="#232733" d="M0 150 V105 Q60 70 130 100 T300 90 V150Z"/></svg><svg class="ly" viewBox="0 0 300 150" preserveAspectRatio="none" data-d="20"><path fill="#2c303a" d="M0 150 V120 Q80 90 160 115 T300 105 V150Z"/></svg><svg class="ly" viewBox="0 0 300 150" preserveAspectRatio="none" data-d="34"><path fill="#3a3f4b" d="M0 150 V135 Q90 112 170 132 T300 125 V150Z"/></svg></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    qa('.pl .ly').forEach(l=>{const d=+l.dataset.d;an(l,[{transform:'translateX('+(-d)+'px)'},{transform:'translateX('+d+'px)'},{transform:'translateX('+(-d)+'px)'}],{duration:4000,easing:'ease-in-out'})});an(q('.sun'),[{transform:'translateY(6px)'},{transform:'translateY(-6px)'},{transform:'translateY(6px)'}],{duration:4000,easing:'ease-in-out'});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4500, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

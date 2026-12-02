@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exploded Layer Stack</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .ex{perspective:900px;width:200px;height:180px;display:flex;align-items:center;justify-content:center}.fxn .es{position:relative;width:110px;height:110px;transform-style:preserve-3d;transform:scale(.8) rotateX(58deg) rotateZ(-38deg)}.fxn .sl{position:absolute;inset:0;border-radius:10px;border:2px solid #3a3f4b;background:rgba(23,26,33,.82);display:flex;align-items:flex-end;justify-content:flex-start;padding:6px 8px;font-size:.7rem;font-weight:800;color:#a1a8b3;box-sizing:border-box}.fxn .s3{border-color:#ff5e1a;background:rgba(255,94,26,.78);color:#0d0e11}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="ex"><div class="es"><div class="sl s0"><span>قاعدة</span></div><div class="sl s1"><span>منطق</span></div><div class="sl s2"><span>واجهة</span></div><div class="sl s3"><span>حركة</span></div></div></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    qa('.sl').forEach((s,i)=>{const z0=i*6,z1=i*30,E='cubic-bezier(.65,0,.35,1)';an(s,[{transform:'translateZ('+z0+'px)'},{transform:'translateZ('+z0+'px)',offset:.1,easing:E},{transform:'translateZ('+z1+'px)',offset:.4},{transform:'translateZ('+z1+'px)',offset:.7,easing:E},{transform:'translateZ('+z0+'px)'}],{duration:3500,easing:'linear'})});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4200, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

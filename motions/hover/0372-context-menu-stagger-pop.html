@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Context Menu Stagger Pop</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .cmp{position:relative;width:200px;height:150px}.fxn .cmp .m{position:absolute;left:34px;top:18px;width:120px;padding:6px;border-radius:10px;background:#171a21;border:1px solid #2a2e38;transform-origin:0 0;transform:scale(0);box-shadow:0 8px 20px rgba(0,0,0,.5);font:700 .85rem 'Cairo',sans-serif;color:#fff;direction:rtl}.fxn .cmp .m span{display:block;padding:5px 10px;border-radius:6px}.fxn .cmp .cu{position:absolute;left:30px;top:14px;width:18px;height:18px;fill:#fff;stroke:#0d0e11}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="cmp"><div class="m"><span>نسخ</span><span>لصق</span><span>تكرار</span><span>حذف</span></div><svg class="cu" viewBox="0 0 20 20"><path d="M3 2l13 7-6 2-2 6z"/></svg></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const m=q('.cmp .m'),sp=qa('.cmp .m span');an(m,[{transform:'scale(0)'},{transform:'scale(1)',offset:.15},{transform:'scale(1)',offset:.8},{transform:'scale(0)'}],{duration:3800,delay:400,easing:'cubic-bezier(.34,1.4,.64,1)'});sp.forEach((e,i)=>an(e,[{opacity:0,transform:'translateX(8px)'},{opacity:1,transform:'translateX(0)'}],{duration:300,delay:600+i*120}));an(q('.cmp .cu'),[{transform:'translate(0,0)'},{transform:'translate(0,0)',offset:.15},{transform:'translate(-40px,58px)',offset:.4},{transform:'translate(-40px,58px)',offset:.8},{transform:'translate(0,0)'}],{duration:3800,delay:400,easing:'ease-in-out'});sp.forEach((e,i)=>{if(i==2)an(e,[{background:'transparent',color:'#fff'},{background:'transparent',color:'#fff',offset:.38},{background:'#ff5e1a',color:'#0d0e11',offset:.42},{background:'#ff5e1a',color:'#0d0e11',offset:.8},{background:'transparent',color:'#fff'}],{duration:3800,delay:400,easing:'linear',composite:'replace'})});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4600, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

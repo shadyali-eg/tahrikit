@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hopping Ball Number Line</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .zhb{width:300px;height:150px}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><svg class="zhb" viewBox="0 0 300 150"><line x1="30" y1="110" x2="270" y2="110" stroke="#4b5160" stroke-width="3" stroke-linecap="round"/><g class="tk"></g><circle class="bl" cx="30" cy="96" r="12" fill="#ff5e1a"/><text class="nm" x="150" y="38" text-anchor="middle" fill="#f3f4f6" font-size="40" font-weight="900" font-family="Cairo">0</text></svg></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const K=(e,f,d,dl)=>an(e,f,{duration:d,delay:dl||0,easing:'linear'});const NS='http://www.w3.org/2000/svg',g=q('.zhb .tk'),bl=q('.zhb .bl'),nm=q('.zhb .nm');const X=i=>i*48;for(let i=0;i<=5;i++){const t=document.createElementNS(NS,'text');t.setAttribute('x',30+X(i));t.setAttribute('y',134);t.setAttribute('text-anchor','middle');t.setAttribute('fill','#8a91a0');t.setAttribute('font-size','13');t.setAttribute('font-family','Cairo');t.textContent=i;g.appendChild(t);const l=document.createElementNS(NS,'line');l.setAttribute('x1',30+X(i));l.setAttribute('x2',30+X(i));l.setAttribute('y1',104);l.setAttribute('y2',116);l.setAttribute('stroke','#8a91a0');l.setAttribute('stroke-width','2');g.appendChild(l)}for(let i=1;i<=5;i++){an(bl,[{transform:'translate('+X(i-1)+'px,0)'},{transform:'translate('+((X(i-1)+X(i))/2)+'px,-46px)',offset:.5,easing:'ease-in'},{transform:'translate('+X(i)+'px,0) scaleY(.8)',offset:.92},{transform:'translate('+X(i)+'px,0)'}],{duration:560,delay:500+i*700,easing:'ease-out'});at(500+i*700+520,()=>{nm.textContent=i;an(nm,[{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:260})})}
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4600, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

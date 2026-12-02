@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Waterfall Chart Build</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .wb{transform-box:fill-box}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><svg class="wf" viewBox="0 0 250 140" width="290" height="162"><line x1="6" x2="244" y1="118" y2="118" stroke="#2a2e38"/><rect class="wb" data-o="b" x="12" y="56.0" width="26" height="62.0" rx="3" fill="#f3f4f6"/><rect class="wb" data-o="b" x="50" y="31.2" width="26" height="24.8" rx="3" fill="#ff5e1a"/><rect class="wb" data-o="t" x="88" y="31.2" width="26" height="15.5" rx="3" fill="#5b6170"/><rect class="wb" data-o="b" x="126" y="28.1" width="26" height="18.6" rx="3" fill="#ff5e1a"/><rect class="wb" data-o="t" x="164" y="28.1" width="26" height="9.3" rx="3" fill="#5b6170"/><rect class="wb" data-o="b" x="202" y="37.4" width="26" height="80.6" rx="3" fill="#f3f4f6"/><line class="wl" x1="38" x2="50" y1="56.0" y2="56.0" stroke="#3a3f4b" stroke-dasharray="3 3"/><line class="wl" x1="76" x2="88" y1="31.2" y2="31.2" stroke="#3a3f4b" stroke-dasharray="3 3"/><line class="wl" x1="114" x2="126" y1="46.7" y2="46.7" stroke="#3a3f4b" stroke-dasharray="3 3"/><line class="wl" x1="152" x2="164" y1="28.1" y2="28.1" stroke="#3a3f4b" stroke-dasharray="3 3"/><line class="wl" x1="190" x2="202" y1="37.4" y2="37.4" stroke="#3a3f4b" stroke-dasharray="3 3"/><text x="25" y="134" fill="#a1a8b3" font-size="8" text-anchor="middle" font-family="Cairo">البداية</text><text x="63" y="134" fill="#a1a8b3" font-size="8" text-anchor="middle" font-family="Cairo">مبيعات</text><text x="101" y="134" fill="#a1a8b3" font-size="8" text-anchor="middle" font-family="Cairo">خصم</text><text x="139" y="134" fill="#a1a8b3" font-size="8" text-anchor="middle" font-family="Cairo">إضافات</text><text x="177" y="134" fill="#a1a8b3" font-size="8" text-anchor="middle" font-family="Cairo">مرتجع</text><text x="215" y="134" fill="#a1a8b3" font-size="8" text-anchor="middle" font-family="Cairo">الصافي</text></svg></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    qa('.wb').forEach((r,i)=>{r.style.transformOrigin=r.dataset.o==='t'?'top':'bottom';an(r,[{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:500,delay:200+i*420})});qa('.wl').forEach((l,i)=>an(l,[{opacity:0},{opacity:1}],{duration:300,delay:600+i*420}));if(!R)an(q('.wf'),[{opacity:1},{opacity:1,offset:.9},{opacity:0}],{duration:3900,easing:'linear'});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4000, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paper Boat Sailing Waves</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .ypb{width:260px;height:155px;overflow:hidden}.fxn .ypb .bt{transform-origin:110px 92px;transform-box:view-box}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><svg class="ypb" viewBox="0 0 220 130"><g class="bt"><path d="M60 70 L160 70 L140 92 H80Z" fill="#f3f4f6"/><path d="M110 26 V70 L72 70Z" fill="#ffb27d"/><path d="M110 26 V70 L148 70Z" fill="#ff5e1a"/></g><g class="w2" fill="none" stroke="#6b7280" stroke-width="3"><path d="M-40 98 Q-20 88 0 98 T40 98 T80 98 T120 98 T160 98 T200 98 T240 98 T280 98"/></g><g class="w1" fill="none" stroke="#ff5e1a" stroke-width="3"><path d="M-40 112 Q-20 102 0 112 T40 112 T80 112 T120 112 T160 112 T200 112 T240 112 T280 112"/></g></svg></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const K=(e,f,d,dl)=>an(e,f,{duration:d,delay:dl||0,easing:'linear'});an(q('.ypb .bt'),[{transform:'translate(-60px,2px) rotate(-3deg)'},{transform:'translate(-15px,-5px) rotate(3deg)',offset:.5},{transform:'translate(30px,2px) rotate(-3deg)'}],{duration:3400,delay:300,easing:'ease-in-out'});an(q('.ypb .w1'),[{transform:'translateX(0)'},{transform:'translateX(-80px)'}],{duration:1600,iterations:R?1:3,easing:'linear'});an(q('.ypb .w2'),[{transform:'translateX(-80px)'},{transform:'translateX(0)'}],{duration:2000,iterations:R?1:2,easing:'linear'});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4400, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

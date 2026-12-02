@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add To Cart Drop</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .act{width:210px;height:175px}.fxn .act .it{fill:#ff5e1a}.fxn .act .c path{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.fxn .act .c circle{fill:#fff}.fxn .act .c{transform-box:fill-box;transform-origin:50% 100%}.fxn .act .bd{transform-box:fill-box;transform-origin:50% 50%;transform:scale(0)}.fxn .act .bd circle{fill:#ff5e1a}.fxn .act .bd text{font:800 16px 'Cairo',sans-serif;fill:#0d0e11}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><svg class="act" viewBox="0 0 180 150"><rect class="it" x="72" y="0" width="36" height="36" rx="6"/><g class="c"><path d="M20 40h20l14 56h74l12-40H46" /><circle cx="66" cy="116" r="8"/><circle cx="130" cy="116" r="8"/></g><g class="bd"><circle cx="148" cy="38" r="14"/><text x="148" y="43" text-anchor="middle">1</text></g></svg></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    an(q('.act .it'),[{transform:'translateY(-6px) scale(1)',opacity:1},{transform:'translateY(62px) scale(.6)',opacity:1,offset:.3},{transform:'translateY(70px) scale(.3)',opacity:0,offset:.38},{opacity:0}],{duration:3200,easing:'cubic-bezier(.5,0,.8,.5)'});an(q('.act .c'),[{transform:'rotate(0)'},{transform:'rotate(0)',offset:.34},{transform:'rotate(-6deg)',offset:.42},{transform:'rotate(5deg)',offset:.5},{transform:'rotate(-3deg)',offset:.58},{transform:'rotate(0)',offset:.66},{transform:'rotate(0)'}],{duration:3200});an(q('.act .bd'),[{transform:'scale(0)'},{transform:'scale(0)',offset:.4},{transform:'scale(1.3)',offset:.5},{transform:'scale(1)',offset:.56},{transform:'scale(1)',offset:.9},{transform:'scale(0)'}],{duration:3200,easing:'linear'});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4000, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

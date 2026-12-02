@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seven-Segment Digits</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .sg{display:flex;gap:8px;direction:ltr;padding:12px 16px;background:#171a21;border:1px solid #3a3f4b;border-radius:8px}.fxn .sg .d{position:relative;width:26px;height:46px}.fxn .sg .d i{position:absolute;background:#2b2f38;border-radius:2px;transition:background .15s}.fxn .sg .d i.on{background:#ff5e1a;box-shadow:0 0 6px rgba(255,94,26,.6)}.fxn .sg .a{left:4px;right:4px;top:0;height:4px}.fxn .sg .g{left:4px;right:4px;top:21px;height:4px}.fxn .sg .dd{left:4px;right:4px;bottom:0;height:4px}.fxn .sg .f{left:0;top:3px;width:4px;height:18px}.fxn .sg .b{right:0;top:3px;width:4px;height:18px}.fxn .sg .e{left:0;bottom:3px;width:4px;height:18px}.fxn .sg .c{right:0;bottom:3px;width:4px;height:18px}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="sg"></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const M={0:'abcdef',1:'bc',2:'abdeg',3:'abcdg',4:'bcfg',5:'acdfg',6:'acdefg',7:'abc',8:'abcdefg',9:'abcdfg'};const box=q('.sg'),ds=[];for(let n=0;n<4;n++){const d=document.createElement('div');d.className='d';d.innerHTML='<i class="a"></i><i class="b"></i><i class="c"></i><i class="dd"></i><i class="e"></i><i class="f"></i><i class="g"></i>';box.appendChild(d);ds.push(d)}const map={a:'a',b:'b',c:'c',d:'dd',e:'e',f:'f',g:'g'};const show=v=>{const s=String(v).padStart(4,'0');ds.forEach((d,i)=>{const on=M[s[i]];[...d.children].forEach(c=>{const k=Object.keys(map).find(k=>map[k]===c.className.replace(' on',''));c.classList.toggle('on',on.includes(k))})})};show(0);tween(3200,300,e=>show(Math.max(0,Math.min(2486,Math.round(e*2486)))));
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 5000, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spring Tooltip Follow</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .stf{position:relative;width:280px;height:160px;direction:ltr}
+    .fxn .stf .dot{position:absolute;left:126px;top:96px;width:34px;height:34px;border-radius:50%;background:#232733;border:2px solid #ff5e1a;color:#ff5e1a;display:grid;place-items:center;font:900 1rem 'JetBrains Mono',monospace}
+    .fxn .stf .tp{position:absolute;left:74px;top:26px;width:140px;padding:9px 6px;border-radius:10px;background:#f3f4f6;color:#0d0e11;font:800 .82rem 'Cairo',sans-serif;text-align:center;opacity:0}
+    .fxn .stf .tp .ar{position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#f3f4f6;border-bottom:0}
+    .fxn .stf .cu{position:absolute;width:22px;height:22px;left:190px;top:110px}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="stf"><div class="dot">?</div><div class="tp">٤٨٠ مللي ثانية<div class="ar"></div></div><svg class="cu" viewBox="0 0 20 20"><path d="M3 2l13 7-6 2-2 6z" fill="#f3f4f6" stroke="#0d0e11" stroke-width="1.2"/></svg></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const K=(e,f,d,dl)=>an(e,f,{duration:d,delay:dl||0,easing:'linear'});const tp=q('.stf .tp'),cu=q('.stf .cu'),dot=q('.stf .dot');an(cu,[{transform:'translate(0,0)'},{transform:'translate(-38px,-10px)',offset:.4},{transform:'translate(-40px,-8px)',offset:.75},{transform:'translate(0,0)'}],{duration:2800,delay:300,easing:'ease-in-out'});an(tp,[{opacity:0,transform:'translateY(10px) scale(.85)'},{opacity:1,transform:'translateY(-4px) scale(1.05)',offset:.5},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:700,delay:800,easing:'linear'});an(dot,[{boxShadow:'0 0 0 0 rgba(255,94,26,.5)'},{boxShadow:'0 0 0 12px rgba(255,94,26,0)'}],{duration:1200,delay:900,iterations:R?1:2});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4000, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

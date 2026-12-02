@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zoom Through Title</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .vAa,.fxn .vAb{position:absolute;font-size:2rem;font-weight:900}.fxn .vAb{color:#ff5e1a}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="vAa">الفكرة</div><div class="vAb">التنفيذ</div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[];
+    const at=(ms,f)=>{T.push(setTimeout(f,ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});A.push(a);return a};
+    an(q('.vAa'),[{transform:'scale(1)',opacity:1,filter:'blur(0)'},{transform:'scale(5)',opacity:0,filter:'blur(8px)'}],{delay:500,duration:800,easing:'ease-in'});an(q('.vAb'),[{transform:'scale(.2)',opacity:0,filter:'blur(8px)'},{transform:'scale(1)',opacity:1,filter:'blur(0)'}],{delay:900,duration:700});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel())};
+    }
+    const MS = 2200, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grid Snake Crawl</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .sn{position:relative;width:200px;height:150px;background:#171a21;border:1px solid #3a3f4b;border-radius:6px}.fxn .sn i{position:absolute;width:14px;height:14px;border-radius:3px;background:#ff5e1a}.fxn .sn i.h{background:#fff}.fxn .sn i.f{background:#ffd2b8;border-radius:50%;transform:scale(.7)}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="sn"></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const box=q('.sn'),C=14,cols=13,rows=9;const path=[];for(let i=0;i<cols;i++)path.push([i,0]);for(let j=1;j<rows;j++)path.push([cols-1,j]);for(let i=cols-2;i>=0;i--)path.push([i,rows-1]);for(let j=rows-2;j>0;j--)path.push([0,j]);const fd=[[6,0],[12,4],[4,8]];const fs=fd.map(f=>{const e=document.createElement('i');e.className='f';e.style.left=f[0]*C+'px';e.style.top=f[1]*C+'px';box.appendChild(e);return e});const sg=[];for(let i=0;i<10;i++){const e=document.createElement('i');box.appendChild(e);sg.push(e)}let k=0,len=3;const draw=()=>{sg.forEach((e,i)=>{if(i<len){const p=path[(k-i+path.length*3)%path.length];e.style.display='block';e.style.left=p[0]*C+'px';e.style.top=p[1]*C+'px';e.className=i?'':'h'}else e.style.display='none'});fd.forEach((f,i)=>{const p=path[k%path.length];if(p[0]==f[0]&&p[1]==f[1]){if(fs[i].style.display!=='none'){fs[i].style.display='none';len++}}})};if(R){k=20;len=4;draw()}else{draw();const id=setInterval(()=>{k++;if(k>=path.length+6){k=0;len=3;fs.forEach(e=>e.style.display='block')}draw()},110);F.push(()=>clearInterval(id))}
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 6000, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orbiting Ellipse Dashed Trace</title>
+  <style>
+    html,body{margin:0;height:100%;background:#0d0e11;overflow:hidden}
+    #stage{position:relative;width:100%;height:100vh;min-height:220px;overflow:hidden;background:#090a0d}
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script>
+const T=["ORBIT"];
+
+const S=document.getElementById('stage');
+const B=document.createElement('div');
+B.style.cssText='position:absolute;left:50%;top:50%;width:400px;height:220px;margin:-110px 0 0 -200px;overflow:hidden;background:#0d0e11;direction:'+(document.documentElement.lang==='ar'?'rtl':'ltr')+';';
+S.appendChild(B);
+function fit(){const s=Math.min(innerWidth/400,innerHeight/220);B.style.transform='scale('+s+')';}
+fit();addEventListener('resize',fit);
+const AC='#ff5e1a',W='#f3f4f6',MU='#a1a8b3',SF='#1e2129',DK='#0d0e11';
+const AR=document.documentElement.lang==='ar';
+let TM=[],GEN=0;
+function clr(){TM.forEach(clearTimeout);TM=[];GEN++;B.innerHTML='';}
+let FB=1.3;
+function el(t,css,txt,p){const e=document.createElement(t);css=(css||'').replace(/font:(\d+) (\d+(?:\.\d+)?)px/,(m,w,s)=>{s=+s;s=s<=22?s*FB:s<=34?s*(1+(FB-1)*.4):s;return 'font:'+w+' '+s.toFixed(1)+'px';});if(AR)css=css.replace('system-ui,sans-serif',"'Cairo',system-ui,sans-serif");e.style.cssText=css;if(txt!=null)e.textContent=txt;(p||B).appendChild(e);return e;}
+function an(e,k,o){return e.animate(k,Object.assign({fill:'both',easing:'cubic-bezier(.16,1,.3,1)'},o||{}));}
+function at(ms,f){const g=GEN;TM.push(setTimeout(()=>{if(g===GEN)f();},ms));}
+function tw(ms,f,delay){const g=GEN;const st=performance.now()+(delay||0);(function s(n){if(g!==GEN)return;const p=Math.max(0,Math.min(1,(n-st)/ms));f(p,p*ms);if(n-st<ms)requestAnimationFrame(s);})(performance.now());}
+function U(s){return AR?s.split(' '):s.split('');}
+function cv(){const c=el('canvas','position:absolute;left:0;top:0');c.width=400;c.height=220;return c.getContext('2d');}
+function run(b){clr();const d=b();TM.push(setTimeout(()=>run(b),d+1200));}
+const ez=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+const NS='http://www.w3.org/2000/svg';
+function sv(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||B).appendChild(e);return e;}
+function svg(){const s=sv('svg',{viewBox:'0 0 400 220',width:400,height:220});s.style.cssText='position:absolute;left:0;top:0';return s;}
+
+
+run(()=>{const s=svg();const rx=140,ry=60;const L=2*Math.PI*Math.sqrt((rx*rx+ry*ry)/2);
+const e=sv('ellipse',{cx:200,cy:110,rx,ry,fill:'none',stroke:AC,'stroke-width':3,'stroke-dasharray':L,'stroke-dashoffset':L,transform:'rotate(-18 200 110)'},s);
+sv('circle',{cx:200,cy:110,r:12,fill:W},s);
+const d=sv('circle',{r:8,fill:AC,opacity:0},s);
+tw(1400,q=>{e.setAttribute('stroke-dashoffset',L*(1-ez(q)));});
+at(1500,()=>{e.setAttribute('stroke-dasharray','8 10');e.setAttribute('stroke-dashoffset',0);});
+tw(2200,q=>{const a=q*Math.PI*2;const x=rx*Math.cos(a),y=ry*Math.sin(a);const c=Math.cos(-18*Math.PI/180),sn=Math.sin(-18*Math.PI/180);d.setAttribute('cx',200+x*c-y*sn);d.setAttribute('cy',110+x*sn+y*c);d.setAttribute('opacity',1);},1500);
+el('div','position:absolute;left:0;right:0;bottom:14px;text-align:center;font:700 12px system-ui,sans-serif;color:'+MU+';letter-spacing:3px',T[0]);
+return 3800;});
+  </script>
+</body>
+</html>

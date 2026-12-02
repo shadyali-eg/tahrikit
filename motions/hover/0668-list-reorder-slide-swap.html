@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>List Reorder Slide Swap</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .zb718{width:190px;display:flex;flex-direction:column;gap:8px;font:800 .95rem "Cairo",sans-serif}.fxn .zb718 div{padding:11px 14px;border-radius:10px;background:#1a1d26;color:#f3f4f6;border-right:4px solid #3a3f4d}.fxn .zb718 .b{border-right-color:#ff5e1a}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="zb718"><div class="a">المهمة الأولى</div><div class="b">المهمة الثانية</div><div class="c">المهمة الثالثة</div></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const K=(e,f,d,dl)=>an(e,f,{duration:d,delay:dl||0,easing:'linear'});an(q('.zb718 .b'),[{transform:'translateY(0)',boxShadow:'0 0 0 #000'},{transform:'translateY(0)',offset:.15},{transform:'translateY(-4px) scale(1.04)',boxShadow:'0 10px 20px rgba(0,0,0,.5)',offset:.3},{transform:'translateY(-48px) scale(1.04)',offset:.5},{transform:'translateY(-48px) scale(1)',boxShadow:'0 0 0 #000',offset:.6},{transform:'translateY(-48px)',offset:.85},{transform:'translateY(0)'}],{duration:3600,delay:200,easing:'cubic-bezier(.65,0,.35,1)'});an(q('.zb718 .a'),[{transform:'translateY(0)'},{transform:'translateY(0)',offset:.3},{transform:'translateY(48px)',offset:.5},{transform:'translateY(48px)',offset:.85},{transform:'translateY(0)'}],{duration:3600,delay:200,easing:'cubic-bezier(.65,0,.35,1)'});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 3800, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

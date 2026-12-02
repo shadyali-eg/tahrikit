@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sunrise Landscape Layers</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .sll{width:280px;height:175px;border-radius:10px;background:#12141a;overflow:hidden}.fxn .sll .s{fill:#ff5e1a}.fxn .sll .m1{fill:#2a2e38}.fxn .sll .m2{fill:#1c1f27}.fxn .sll .m3{fill:#0d0e11}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><svg class="sll" viewBox="0 0 240 150"><circle class="s" cx="120" cy="110" r="26"/><path class="m1" d="M-20 110L40 70L80 100L130 60L190 105L260 80V150H-20Z"/><path class="m2" d="M-20 125L30 100L90 122L150 95L210 125L260 110V150H-20Z"/><path class="m3" d="M-20 140L50 125L120 140L190 122L260 140V150H-20Z"/></svg></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    an(q('.sll .s'),[{transform:'translateY(40px)'},{transform:'translateY(-50px)'}],{duration:5600,delay:200,easing:'cubic-bezier(.3,.6,.3,1)'});an(q('.sll .m1'),[{transform:'translateX(0)'},{transform:'translateX(-14px)'}],{duration:5800,easing:'linear'});an(q('.sll .m2'),[{transform:'translateX(0)'},{transform:'translateX(-28px)'}],{duration:5800,easing:'linear'});an(q('.sll .m3'),[{transform:'translateX(0)'},{transform:'translateX(-46px)'}],{duration:5800,easing:'linear'});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 6400, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

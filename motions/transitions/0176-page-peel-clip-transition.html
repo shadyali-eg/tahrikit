@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Peel Clip Transition</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .pp{position:relative;width:220px;height:130px;border-radius:10px;overflow:hidden;font-size:3rem;font-weight:900}.fxn .pp div{position:absolute;inset:0}.fxn .pp .a,.fxn .pp .b{display:grid;place-items:center}.fxn .pp .b{background:#ff5e1a;color:#0d0e11}.fxn .pp .a{background:#1d2028}.fxn .pp .f{background:linear-gradient(135deg,#d9dce3,#8a909c);box-shadow:-4px -4px 12px rgba(0,0,0,.35)}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="pp"><div class="b">٢</div><div class="a">١</div><div class="f"></div></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const a=q('.a'),f=q('.f');const set=e=>{const s=200-200*e,t=s-100;if(e<=0){a.style.clipPath='none';f.style.opacity=0;return}if(s>=100){a.style.clipPath='polygon(0 0,100% 0,100% '+t+'%,'+t+'% 100%,0 100%)';f.style.clipPath='polygon('+t+'% 100%,100% '+t+'%,'+t+'% '+t+'%)';f.style.opacity=1}else{a.style.clipPath='polygon(0 0,'+s+'% 0,0 '+s+'%)';f.style.opacity=0}};set(0);tween(1500,500,set);
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 3000, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

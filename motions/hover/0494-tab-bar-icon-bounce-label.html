@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tab Bar Icon Bounce Label</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .ytb{position:relative;display:flex;gap:10px;padding:10px;border-radius:40px;background:#171a21;border:2px solid #232733;direction:rtl}.fxn .ytb .it{display:flex;align-items:center;gap:0;padding:10px;border-radius:30px;color:#9aa0ad;font:800 .95rem 'Cairo',sans-serif}.fxn .ytb .it i{width:20px;height:20px;border-radius:6px;background:currentColor;display:block}.fxn .ytb .it span{max-width:0;overflow:hidden;white-space:nowrap}.fxn .yc{position:absolute;width:24px;height:24px;opacity:0;top:0;left:0}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="ytb"><div class="it"><i></i><span>الرئيسية</span></div><div class="it"><i></i><span>بحث</span></div><div class="it"><i></i><span>حسابي</span></div></div><svg class="yc" viewBox="0 0 20 20"><path d="M3 2l13 7-6 2-2 6z" fill="#f3f4f6" stroke="#0d0e11" stroke-width="1.2"/></svg></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const K=(e,f,d,dl)=>an(e,f,{duration:d,delay:dl||0,easing:'linear'});const its=qa('.ytb .it'),cu=q('.yc');its.forEach((e,i)=>{const d=500+i*1100;an(e,[{background:'rgba(0,0,0,0)',color:'#9aa0ad',transform:'translateY(0)'},{transform:'translateY(-8px)',offset:.25},{background:'#ff5e1a',color:'#0d0e11',transform:'translateY(0)',offset:.5},{background:'#ff5e1a',color:'#0d0e11',transform:'translateY(0)',offset:.8},{background:i==2?'#ff5e1a':'rgba(0,0,0,0)',color:i==2?'#0d0e11':'#9aa0ad',transform:'translateY(0)'}],{duration:1000,delay:d,easing:'ease-out'});an(e.querySelector('span'),[{maxWidth:'0px',marginRight:'0px'},{maxWidth:'70px',marginRight:'8px',offset:.35},{maxWidth:'70px',marginRight:'8px',offset:.8},{maxWidth:i==2?'70px':'0px',marginRight:i==2?'8px':'0px'}],{duration:1000,delay:d})});an(cu,[{transform:'translate(170px,50px)',opacity:0},{transform:'translate(170px,38px)',opacity:1,offset:.12},{transform:'translate(110px,38px)',opacity:1,offset:.5},{transform:'translate(50px,38px)',opacity:1,offset:.8},{transform:'translate(50px,38px)',opacity:0}],{duration:3200,delay:400,easing:'ease-in-out'});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4200, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

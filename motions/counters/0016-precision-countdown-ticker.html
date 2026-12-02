@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Precision Countdown Ticker</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    :root { --font-mono: ui-monospace, Menlo, Consolas, monospace; }
+    #stage { position: relative; width: 100%; height: 220px; box-sizing: border-box; padding: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #090a0d; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script>
+    function play(stage) {
+      const fx = { id: 16, mode: "c_down" };
+      const timers = [], rafs = [], anims = [], listeners = [];
+      const regTimer = (t) => { timers.push(t); return t; };
+      const regRaf = (r) => { rafs.push(r); return r; };
+      const regAnim = (a) => { anims.push(a); return a; };
+      const regListen = (el, ev, fn) => { el.addEventListener(ev, fn); listeners.push([el, ev, fn]); };
+      const accent = '#ff5e1a', white = '#f3f4f6', muted = '#a1a8b3', surface = '#1e2129';
+      const svgEl = (tag, attrs = {}) => {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+        return el;
+      };
+      switch (fx.mode) {
+    case 'c_down': {
+              const wrap = document.createElement('div');
+              wrap.style.cssText = 'width:82%;display:flex;flex-direction:column;align-items:center;gap:10px;';
+              const val = document.createElement('div');
+              val.dir = 'ltr';
+              val.style.cssText = 'font-family:var(--font-mono);font-size:2.2rem;font-weight:700;color:' + white + ';font-variant-numeric:tabular-nums;';
+              const track = document.createElement('div');
+              track.style.cssText = 'width:100%;height:6px;background:#22252e;border-radius:99px;overflow:hidden;';
+              const fill = document.createElement('div');
+              fill.style.cssText = 'width:100%;height:100%;background:' + accent + ';transform-origin:left center;';
+              track.appendChild(fill);
+              wrap.append(val, track);
+              stage.appendChild(wrap);
+              const start = performance.now();
+              const tick = (now) => {
+                const t = Math.min(1, (now - start) / 1800);
+                const rem = (60 * (1 - t)).toFixed(1);
+                val.textContent = '00:' + String(rem).padStart(4, '0');
+                fill.style.transform = 'scaleX(' + (1 - t) + ')';
+                if (t < 1) regRaf(requestAnimationFrame(tick));
+              };
+              regRaf(requestAnimationFrame(tick));
+              break;
+            }
+      }
+      return () => {
+        timers.forEach(clearTimeout);
+        rafs.forEach(cancelAnimationFrame);
+        anims.forEach(a => { try { a.cancel(); } catch (_) {} });
+        listeners.forEach(([el, ev, fn]) => el.removeEventListener(ev, fn));
+      };
+    }
+    
+    const MS = 2600, PAUSE = 1500; // MS = 0: the effect already runs continuously
+    const host = document.getElementById('stage');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = ""; stop = play(host); }
+    function loop() { run(); if (!still && MS) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

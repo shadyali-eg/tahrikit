@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Text Swap Hover Button</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .hb{position:relative;width:200px;height:110px;display:flex;align-items:center;justify-content:center}.fxn .hb button{position:relative;overflow:hidden;width:150px;height:48px;border-radius:999px;border:2px solid #ff5e1a;background:transparent;color:#ff5e1a;font:800 1rem Cairo,sans-serif;cursor:pointer}.fxn .hb button span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.fxn .hb .t2{color:#0d0e11}.fxn .hb .cu2{position:absolute;width:14px;height:14px;border-radius:50%;background:#f3f4f6;box-shadow:0 0 0 4px rgba(243,244,246,.2)}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="hb"><button><span class="t1">ابدأ الآن</span><span class="t2">هيا بنا →</span></button><i class="cu2"></i></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const B=q('.hb button'),E='cubic-bezier(.65,0,.35,1)';B.style.backgroundImage='linear-gradient(#ff5e1a,#ff5e1a)';B.style.backgroundRepeat='no-repeat';an(B,[{backgroundSize:'100% 0%'},{backgroundSize:'100% 0%',offset:.3},{backgroundSize:'100% 100%',offset:.42},{backgroundSize:'100% 100%',offset:.78},{backgroundSize:'100% 0%'}],{duration:3000,easing:'linear'});an(q('.t1'),[{transform:'translateY(0)'},{transform:'translateY(0)',offset:.3,easing:E},{transform:'translateY(-110%)',offset:.42},{transform:'translateY(-110%)',offset:.78,easing:E},{transform:'translateY(0)'}],{duration:3000,easing:'linear'});an(q('.t2'),[{transform:'translateY(110%)'},{transform:'translateY(110%)',offset:.3,easing:E},{transform:'translateY(0)',offset:.42},{transform:'translateY(0)',offset:.78,easing:E},{transform:'translateY(110%)'}],{duration:3000,easing:'linear'});an(q('.cu2'),[{transform:'translate(80px,50px)',opacity:0},{transform:'translate(40px,10px)',opacity:1,offset:.25},{transform:'translate(40px,10px)',opacity:1,offset:.8},{transform:'translate(80px,50px)',opacity:0}],{duration:3000,easing:'ease-out'});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 3600, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

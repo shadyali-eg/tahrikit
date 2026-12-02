@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chaotic Double Pendulum</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn canvas{width:100%;height:100%;display:block}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><canvas></canvas></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const cv=q('canvas'),dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth||300,H=cv.clientHeight||220;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
+    let a1=2.1,a2=2.6,v1=0,v2=0,tr=[],t0=null,last=0;const L1=48,L2=48,m1=1,m2=1,g=1,cx=W/2,cy=H*.3;raf(now=>{if(t0===null)t0=now;let dt=Math.min(.03,(now-(last||now))/1000);last=now;if(R){dt=0}for(let k=0;k<8;k++){const h=dt/8*30;const n1=-g*(2*m1+m2)*Math.sin(a1)-m2*g*Math.sin(a1-2*a2)-2*Math.sin(a1-a2)*m2*(v2*v2*L2+v1*v1*L1*Math.cos(a1-a2));const d1=L1*(2*m1+m2-m2*Math.cos(2*a1-2*a2));const n2=2*Math.sin(a1-a2)*(v1*v1*L1*(m1+m2)+g*(m1+m2)*Math.cos(a1)+v2*v2*L2*m2*Math.cos(a1-a2));const d2=L2*(2*m1+m2-m2*Math.cos(2*a1-2*a2));v1+=n1/d1*h;v2+=n2/d2*h;a1+=v1*h;a2+=v2*h}const p1=[cx+L1*Math.sin(a1),cy+L1*Math.cos(a1)],p2=[p1[0]+L2*Math.sin(a2),p1[1]+L2*Math.cos(a2)];tr.push(p2);if(tr.length>140)tr.shift();x.clearRect(0,0,W,H);x.lineWidth=2;for(let i=1;i<tr.length;i++){x.strokeStyle='rgba(255,94,26,'+(i/tr.length)+')';x.beginPath();x.moveTo(tr[i-1][0],tr[i-1][1]);x.lineTo(tr[i][0],tr[i][1]);x.stroke()}x.strokeStyle='#a1a8b3';x.beginPath();x.moveTo(cx,cy);x.lineTo(p1[0],p1[1]);x.lineTo(p2[0],p2[1]);x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(p1[0],p1[1],5,0,7);x.fill();x.fillStyle='#ff5e1a';x.beginPath();x.arc(p2[0],p2[1],6,0,7);x.fill()});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 5600, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

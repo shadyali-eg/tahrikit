@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reflected Linear Gradient Shift</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    :root { --font-mono: ui-monospace, Menlo, Consolas, monospace; }
+    #stage { position: relative; width: 100%; height: 220px; box-sizing: border-box; padding: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #090a0d; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script>
+    function play(stage) {
+      const fx = { id: 48, mode: "s_grad" };
+      const timers = [], rafs = [], anims = [], listeners = [];
+      const regTimer = (t) => { timers.push(t); return t; };
+      const regRaf = (r) => { rafs.push(r); return r; };
+      const regAnim = (a) => { anims.push(a); return a; };
+      const regListen = (el, ev, fn) => { el.addEventListener(ev, fn); listeners.push([el, ev, fn]); };
+      const accent = '#ff5e1a', white = '#f3f4f6', muted = '#a1a8b3', surface = '#1e2129';
+      const svgEl = (tag, attrs = {}) => {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+        return el;
+      };
+      switch (fx.mode) {
+    case 's_grad': {
+              const svg = svgEl('svg', { viewBox: '0 0 220 90', width: '220', height: '90' });
+              const defs = svgEl('defs');
+              const lg = svgEl('linearGradient', { id: 'rg-' + fx.id, x1: '0%', y1: '0%', x2: '40%', y2: '0%', spreadMethod: 'reflect' });
+              lg.append(svgEl('stop', { offset: '0%', 'stop-color': '#1e2129' }), svgEl('stop', { offset: '50%', 'stop-color': accent }), svgEl('stop', { offset: '100%', 'stop-color': '#1e2129' }));
+              defs.appendChild(lg);
+              svg.append(defs, svgEl('rect', { x: 20, y: 18, width: 180, height: 54, rx: 10, fill: 'url(#rg-' + fx.id + ')', stroke: '#353946' }));
+              stage.appendChild(svg);
+              const start = performance.now();
+              const tick = (now) => {
+                const shift = ((now - start) / 25) % 100;
+                lg.setAttribute('x1', shift + '%');
+                lg.setAttribute('x2', (shift + 40) + '%');
+                regRaf(requestAnimationFrame(tick));
+              };
+              regRaf(requestAnimationFrame(tick));
+              break;
+            }
+      }
+      return () => {
+        timers.forEach(clearTimeout);
+        rafs.forEach(cancelAnimationFrame);
+        anims.forEach(a => { try { a.cancel(); } catch (_) {} });
+        listeners.forEach(([el, ev, fn]) => el.removeEventListener(ev, fn));
+      };
+    }
+    
+    const MS = 0, PAUSE = 1500; // MS = 0: the effect already runs continuously
+    const host = document.getElementById('stage');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = ""; stop = play(host); }
+    function loop() { run(); if (!still && MS) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

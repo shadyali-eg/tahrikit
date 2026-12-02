@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Folding Box Net</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .bw{perspective:700px;width:70px;height:70px}.fxn .bs{position:relative;width:70px;height:70px;transform-style:preserve-3d;transform:scale(.78) rotateX(-32deg) rotateY(-38deg) translateZ(-35px)}.fxn .fb{position:absolute;width:70px;height:70px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900;color:#f3f4f6;background:rgba(23,26,33,.92);border:2px solid #ff5e1a;box-sizing:border-box;transform-style:preserve-3d}.fxn .base{left:0;top:0;background:rgba(255,94,26,.9);color:#0d0e11}.fxn .n{left:0;top:-70px;transform-origin:50% 100%}.fxn .s{left:0;top:70px;transform-origin:50% 0}.fxn .w{left:-70px;top:0;transform-origin:100% 50%}.fxn .e{left:70px;top:0;transform-origin:0 50%}.fxn .lid{left:-2px;top:-72px;transform-origin:50% 100%;background:rgba(255,94,26,.9);color:#0d0e11}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="bw"><div class="bs"><div class="fb base">١</div><div class="fb n"><div class="fb lid">٦</div>٢</div><div class="fb s">٣</div><div class="fb w">٤</div><div class="fb e">٥</div></div></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const E='cubic-bezier(.65,0,.35,1)',D=4000;const f=(sel,tf,a,b)=>an(q(sel),[{transform:'none'},{transform:'none',offset:a,easing:E},{transform:tf,offset:b},{transform:tf}],{duration:D,easing:'linear'});f('.n','rotateX(-90deg)',.15,.35);f('.s','rotateX(90deg)',.2,.4);f('.w','rotateY(90deg)',.25,.45);f('.e','rotateY(-90deg)',.3,.5);f('.lid','rotateX(-90deg)',.55,.75);
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4600, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

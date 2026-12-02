@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Slide-Up Caption Overlay</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    :root { --font-mono: ui-monospace, Menlo, Consolas, monospace; }
+    #stage { position: relative; width: 100%; height: 220px; box-sizing: border-box; padding: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #090a0d; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script>
+    function play(stage) {
+      const fx = { id: 76, mode: "h_slide" };
+      const timers = [], rafs = [], anims = [], listeners = [];
+      const regTimer = (t) => { timers.push(t); return t; };
+      const regRaf = (r) => { rafs.push(r); return r; };
+      const regAnim = (a) => { anims.push(a); return a; };
+      const regListen = (el, ev, fn) => { el.addEventListener(ev, fn); listeners.push([el, ev, fn]); };
+      const accent = '#ff5e1a', white = '#f3f4f6', muted = '#a1a8b3', surface = '#1e2129';
+      const svgEl = (tag, attrs = {}) => {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+        return el;
+      };
+      switch (fx.mode) {
+    case 'h_slide': {
+              const box = document.createElement('div');
+              box.style.cssText = 'width:82%;height:122px;border-radius:8px;border:1px solid #2c303c;background:' + surface + ';position:relative;overflow:hidden;cursor:pointer;';
+              const lbl = document.createElement('div'); lbl.textContent = 'مرّر أو انقر للكشف';
+              lbl.style.cssText = 'height:100%;display:grid;place-items:center;color:' + muted + ';font-size:0.85rem;';
+              const sheet = document.createElement('div'); sheet.textContent = 'تفاصيل الحركة التفصيلية';
+              sheet.style.cssText = 'position:absolute;inset:auto 0 0 0;padding:12px;background:' + accent + ';color:#0d0e11;font-weight:800;text-align:center;';
+              box.append(lbl, sheet); stage.appendChild(box);
+              const openSheet = () => regAnim(sheet.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(0%)' }], { duration: 420, easing: 'cubic-bezier(0.16,1,0.3,1)', fill: 'forwards' }));
+              openSheet();
+              regListen(box, 'pointerenter', openSheet);
+              regListen(box, 'pointerleave', () => regAnim(sheet.animate([{ transform: 'translateY(0%)' }, { transform: 'translateY(100%)' }], { duration: 300, fill: 'forwards' })));
+              break;
+            }
+      }
+      return () => {
+        timers.forEach(clearTimeout);
+        rafs.forEach(cancelAnimationFrame);
+        anims.forEach(a => { try { a.cancel(); } catch (_) {} });
+        listeners.forEach(([el, ev, fn]) => el.removeEventListener(ev, fn));
+      };
+    }
+    
+    const MS = 1800, PAUSE = 1500; // MS = 0: the effect already runs continuously
+    const host = document.getElementById('stage');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = ""; stop = play(host); }
+    function loop() { run(); if (!still && MS) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

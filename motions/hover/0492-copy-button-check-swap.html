@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Copy Button Check Swap</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .ycb2{position:relative;width:200px;height:120px;display:grid;place-items:center}.fxn .ycb2 .bt{position:relative;width:64px;height:64px;border-radius:16px;background:#232733;color:#f3f4f6;display:grid;place-items:center}.fxn .ycb2 svg{position:absolute;width:30px;height:30px}.fxn .ycb2 .k{opacity:0;transform:scale(0)}.fxn .ycb2 .tp{position:absolute;top:6px;padding:4px 12px;border-radius:8px;background:#f3f4f6;color:#0d0e11;font:800 .85rem 'Cairo',sans-serif;opacity:0}.fxn .yc{position:absolute;width:24px;height:24px;opacity:0;top:0;left:0}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="ycb2"><div class="bt"><svg class="a" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2"/></svg><svg class="k" viewBox="0 0 24 24"><path d="M5 13l4 4 10-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tp">تم النسخ</div></div><svg class="yc" viewBox="0 0 20 20"><path d="M3 2l13 7-6 2-2 6z" fill="#f3f4f6" stroke="#0d0e11" stroke-width="1.2"/></svg></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const K=(e,f,d,dl)=>an(e,f,{duration:d,delay:dl||0,easing:'linear'});const bt=q('.ycb2 .bt'),a=q('.ycb2 .a'),k=q('.ycb2 .k'),tp=q('.ycb2 .tp'),cu=q('.yc');an(cu,[{transform:'translate(150px,90px)',opacity:0},{transform:'translate(112px,70px)',opacity:1,offset:.2},{transform:'translate(112px,70px)',opacity:1,offset:.8},{transform:'translate(150px,100px)',opacity:0}],{duration:3000,delay:300});an(bt,[{transform:'scale(1)',background:'#232733',color:'#f3f4f6'},{transform:'scale(.9)',offset:.1},{transform:'scale(1)',background:'#ff5e1a',color:'#0d0e11',offset:.2},{transform:'scale(1)',background:'#ff5e1a',color:'#0d0e11',offset:.75},{transform:'scale(1)',background:'#232733',color:'#f3f4f6'}],{duration:2400,delay:900});an(a,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(0)',offset:.15},{opacity:0,transform:'scale(0)',offset:.75},{opacity:1,transform:'scale(1)'}],{duration:2400,delay:900});an(k,[{opacity:0,transform:'scale(0)'},{opacity:1,transform:'scale(1.15)',offset:.2},{opacity:1,transform:'scale(1)',offset:.3},{opacity:1,transform:'scale(1)',offset:.75},{opacity:0,transform:'scale(0)'}],{duration:2400,delay:900});an(tp,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)',offset:.2},{opacity:1,offset:.7},{opacity:0}],{duration:2400,delay:900});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 3800, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

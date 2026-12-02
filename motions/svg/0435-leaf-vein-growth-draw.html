@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaf Vein Growth Draw</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .zlv{width:170px;height:170px}.fxn .zlv .v{stroke-dasharray:1;stroke-dashoffset:1}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><svg class="zlv" viewBox="0 0 160 160"><path class="lf" d="M80 148 C20 110 24 40 80 10 C136 40 140 110 80 148 Z" fill="#ff5e1a" fill-opacity="0"/><g fill="none" stroke="#ffb27d" stroke-width="3" stroke-linecap="round"><path class="v" d="M80 148 V16"/><path class="v" d="M80 112 L48 88"/><path class="v" d="M80 112 L112 88"/><path class="v" d="M80 80 L54 56"/><path class="v" d="M80 80 L106 56"/><path class="v" d="M80 50 L66 34"/><path class="v" d="M80 50 L94 34"/></g></svg></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const K=(e,f,d,dl)=>an(e,f,{duration:d,delay:dl||0,easing:'linear'});qa('.zlv .v').forEach((v,i)=>{v.setAttribute('pathLength','1');an(v,[{strokeDashoffset:1},{strokeDashoffset:0}],{duration:i?450:900,delay:300+(i?900+i*220:0)})});an(q('.zlv .lf'),[{fillOpacity:0,stroke:'transparent'},{fillOpacity:.35,stroke:'#ff5e1a'}],{duration:800,delay:2400});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4000, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

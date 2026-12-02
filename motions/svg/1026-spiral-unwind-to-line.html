@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spiral Unwind To Line</title>
+  <style>
+    html,body{margin:0;height:100%;background:#0d0e11;overflow:hidden}
+    #stage{position:relative;width:100%;height:100vh;min-height:220px;overflow:hidden;background:#090a0d}
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script>
+const T=[""];
+
+const S=document.getElementById('stage');
+const B=document.createElement('div');
+B.style.cssText='position:absolute;left:50%;top:50%;width:400px;height:220px;margin:-110px 0 0 -200px;overflow:hidden;background:#0d0e11;direction:'+(document.documentElement.lang==='ar'?'rtl':'ltr')+';';
+S.appendChild(B);
+function fit(){const s=Math.min(innerWidth/400,innerHeight/220);B.style.transform='scale('+s+')';}
+fit();addEventListener('resize',fit);
+const AC='#ff5e1a',W='#f3f4f6',MU='#a1a8b3',SF='#1e2129',DK='#0d0e11';
+const AR=document.documentElement.lang==='ar';
+let TM=[],GEN=0;
+function clr(){TM.forEach(clearTimeout);TM=[];GEN++;B.innerHTML='';}
+let FB=1.3;
+function el(t,css,txt,p){const e=document.createElement(t);css=(css||'').replace(/font:(\d+) (\d+(?:\.\d+)?)px/,(m,w,s)=>{s=+s;s=s<=22?s*FB:s<=34?s*(1+(FB-1)*.4):s;return 'font:'+w+' '+s.toFixed(1)+'px';});if(AR)css=css.replace('system-ui,sans-serif',"'Cairo',system-ui,sans-serif");e.style.cssText=css;if(txt!=null)e.textContent=txt;(p||B).appendChild(e);return e;}
+function an(e,k,o){return e.animate(k,Object.assign({fill:'both',easing:'cubic-bezier(.16,1,.3,1)'},o||{}));}
+function at(ms,f){const g=GEN;TM.push(setTimeout(()=>{if(g===GEN)f();},ms));}
+function tw(ms,f,delay){const g=GEN;const st=performance.now()+(delay||0);(function s(n){if(g!==GEN)return;const p=Math.max(0,Math.min(1,(n-st)/ms));f(p,p*ms);if(n-st<ms)requestAnimationFrame(s);})(performance.now());}
+function U(s){return AR?s.split(' '):s.split('');}
+function cv(){const c=el('canvas','position:absolute;left:0;top:0');c.width=400;c.height=220;return c.getContext('2d');}
+function run(b){clr();const d=b();TM.push(setTimeout(()=>run(b),d+1200));}
+const ez=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+const NS='http://www.w3.org/2000/svg';
+function sv(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||B).appendChild(e);return e;}
+function svg(){const s=sv('svg',{viewBox:'0 0 400 220',width:400,height:220});s.style.cssText='position:absolute;left:0;top:0';return s;}
+
+
+run(()=>{const s=svg();const N=90;const sp=[],ln=[];for(let i=0;i<N;i++){const a=i/N*Math.PI*6,r=6+i/N*80;sp.push([200+r*Math.cos(a),110+r*Math.sin(a)]);ln.push([30+i/(N-1)*340,110]);}
+const p=sv('polyline',{fill:'none',stroke:AC,'stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'},s);
+const set=q=>p.setAttribute('points',sp.map((a,i)=>(a[0]+(ln[i][0]-a[0])*q).toFixed(1)+','+(a[1]+(ln[i][1]-a[1])*q).toFixed(1)).join(' '));set(0);
+tw(1500,q=>set(ez(q)),600);tw(1300,q=>set(1-ez(q)),2500);
+return 4000;});
+  </script>
+</body>
+</html>

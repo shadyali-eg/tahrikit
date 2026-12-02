@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Umbrella Rain Deflect</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .umr{width:230px;height:216px}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><svg class="umr" viewBox="0 0 160 150"></svg></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const K=(e,f,d,dl)=>an(e,f,{duration:d,delay:dl||0,easing:'linear'});const sv=q('.umr'),NS='http://www.w3.org/2000/svg';const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);sv.appendChild(e);return e};mk('path',{d:'M80 80V122a9 9 0 0 1-18 0',fill:'none',stroke:'#ffd2b8','stroke-width':5,'stroke-linecap':'round'});mk('path',{d:'M20 80A60 60 0 0 1 140 80Q125 70 110 80Q95 70 80 80Q65 70 50 80Q35 70 20 80Z',fill:'#ff5e1a'});mk('line',{x1:80,x2:80,y1:20,y2:12,stroke:'#ffd2b8','stroke-width':4,'stroke-linecap':'round'});[32,50,68,92,110,128].forEach((x,i)=>{const hit=80-Math.sqrt(3600-(x-80)*(x-80))-3,d=x<80?-1:1,l=mk('line',{x1:x,x2:x,y1:hit-9,y2:hit,stroke:'#ffd2b8','stroke-width':2.5,'stroke-linecap':'round'});an(l,[{transform:'translateY('+(-hit-12)+'px)',opacity:0},{transform:'translateY('+(-hit*0.8)+'px)',opacity:1,offset:.12},{transform:'translateY(0)',opacity:1,offset:.6},{transform:'translate('+d*16+'px,-6px)',opacity:0}],{duration:1100,delay:200+i*190,easing:'linear',iterations:R?1:4})});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 5600, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

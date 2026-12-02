@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mascot Blink Hello</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .mbh{position:relative;width:220px;height:180px;direction:ltr}
+    .fxn .mbh .hd{position:absolute;left:60px;top:38px;width:100px;height:96px;border-radius:46px;background:#ff5e1a}
+    .fxn .mbh .hd i{position:absolute;top:34px;width:12px;height:16px;border-radius:6px;background:#0d0e11}
+    .fxn .mbh .e1{left:26px}.fxn .mbh .e2{left:60px}
+    .fxn .mbh .hd u{position:absolute;left:38px;top:64px;width:26px;height:12px;border-radius:0 0 14px 14px;background:#0d0e11}
+    .fxn .mbh .arm{position:absolute;left:150px;top:74px;width:12px;height:44px;border-radius:6px;background:#ff5e1a;transform-origin:50% 0}
+    .fxn .mbh .bub{position:absolute;left:14px;top:6px;background:#f3f4f6;color:#0d0e11;font:800 .9rem 'Cairo',sans-serif;padding:6px 12px;border-radius:12px;opacity:0}
+    .fxn .mbh .bub::after{content:'';position:absolute;left:44px;bottom:-7px;border:7px solid transparent;border-top-color:#f3f4f6}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="mbh"><div class="hd"><i class="e1"></i><i class="e2"></i><u class="sm"></u></div><div class="arm"></div><div class="bub">أهلاً!</div></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const K=(e,f,d,dl)=>an(e,f,{duration:d,delay:dl||0,easing:'linear'});const hd=q('.mbh .hd'),arm=q('.mbh .arm'),bub=q('.mbh .bub'),es=qa('.mbh .hd i');an(hd,[{transform:'translateY(26px) scale(.7)',opacity:0},{transform:'translateY(-8px) scale(1.06)',opacity:1,offset:.6},{transform:'translateY(0) scale(1)',opacity:1}],{duration:900,delay:200,easing:'linear'});[0,900,1700].forEach(d=>at(700+d,()=>es.forEach(e=>an(e,[{transform:'scaleY(1)'},{transform:'scaleY(.12)'},{transform:'scaleY(1)'}],{duration:220}))));an(arm,[{transform:'rotate(0)'},{transform:'rotate(-118deg)'}],{duration:500,delay:1500,easing:'cubic-bezier(.3,1.5,.5,1)'});an(arm,[{transform:'rotate(-118deg)'},{transform:'rotate(-88deg)'},{transform:'rotate(-118deg)'}],{duration:500,delay:2000,iterations:R?1:2,easing:'ease-in-out'});an(bub,[{opacity:0,transform:'translateY(8px) scale(.9)'},{opacity:1,transform:'none'}],{duration:400,delay:1200});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 4600, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Karaoke Caption Highlight</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .v5w{font-size:1.5rem;font-weight:900;text-align:center;line-height:1.7;color:#a1a8b3}.fxn .v5w span{display:inline-block}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="v5w"><span>الحركة</span> <span>الصح</span> <span>بتغيّر</span> <span>كل</span> <span>حاجة</span></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[];
+    const at=(ms,f)=>{T.push(setTimeout(f,ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});A.push(a);return a};
+    qa('.v5w span').forEach((e,i)=>{an(e,[{color:'#a1a8b3',transform:'scale(1)'},{color:'#ff5e1a',transform:'scale(1.3)'},{color:'#f3f4f6',transform:'scale(1)'}],{delay:i*450,duration:500,fill:'forwards'})});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel())};
+    }
+    const MS = 3000, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>

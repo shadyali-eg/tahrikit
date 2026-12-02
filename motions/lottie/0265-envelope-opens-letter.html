@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Envelope Opens Letter</title>
+  <style>
+    body { margin: 0; background: #0d0e11; color: #f3f4f6; font-family: system-ui, sans-serif; }
+    .fxn{position:relative;width:100%;height:220px;overflow:hidden;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#f3f4f6}
+    .fxn .ev{position:relative;width:150px;height:110px;perspective:500px}.fxn .ev .bd{position:absolute;inset:30px 0 0;background:#ff5e1a;border-radius:6px}.fxn .ev .fp{position:absolute;left:0;right:0;top:30px;height:44px;background:#ff8a50;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0}.fxn .ev .lt{position:absolute;left:14px;right:14px;top:34px;height:62px;background:#fff;border-radius:4px;padding:10px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px}.fxn .ev .lt b{display:block;height:4px;border-radius:2px;background:#ff5e1a;opacity:.7}.fxn .ev .lt b:nth-child(2){width:70%}.fxn .ev .lt b:nth-child(3){width:45%}
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="fxn"><div class="ev"><div class="lt"><b></b><b></b><b></b></div><div class="bd"></div><div class="fp"></div></div></div></div>
+  <script>
+    function play(root){
+    const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)],T=[],A=[],F=[];
+    const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at=(ms,f)=>{T.push(setTimeout(f,R?0:ms))};
+    const an=(e,k,o={})=>{const a=e.animate(k,{duration:600,fill:'both',easing:'cubic-bezier(.16,1,.3,1)',...o});if(R){try{a.finish()}catch(_){}}A.push(a);return a};
+    const raf=f=>{let id,on=true;const l=t=>{if(!on)return;f(t);if(!R)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})};
+    const tween=(dur,delay,fn)=>{at(delay,()=>{const t0=performance.now();let on=true,id;const l=now=>{if(!on)return;const p=R?1:Math.min(1,(now-t0)/dur);fn(1-Math.pow(1-p,3));if(p<1)id=requestAnimationFrame(l)};id=requestAnimationFrame(l);F.push(()=>{on=false;cancelAnimationFrame(id)})})};
+    const it=R?1:Infinity,D=3400;an(q('.fp'),[{transform:'rotateX(0)',zIndex:3},{transform:'rotateX(180deg)',zIndex:1,offset:.25},{transform:'rotateX(180deg)',offset:.7},{transform:'rotateX(0)',offset:.88},{transform:'rotateX(0)'}],{duration:D,easing:'ease-in-out',iterations:it});an(q('.lt'),[{transform:'translateY(0)'},{transform:'translateY(0)',offset:.2},{transform:'translateY(-48px)',offset:.45},{transform:'translateY(-48px)',offset:.6},{transform:'translateY(0)',offset:.78},{transform:'translateY(0)'}],{duration:D,easing:'ease-in-out',iterations:it});
+    return()=>{T.forEach(clearTimeout);A.forEach(a=>a.cancel());F.forEach(f=>f())};
+    }
+    const MS = 3800, PAUSE = 1500;
+    const host = document.getElementById('stage');
+    const init = host.innerHTML;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stop = null, timer = null, shown = false;
+    function run() { if (stop) stop(); host.innerHTML = init; stop = play(host.firstElementChild); }
+    function loop() { run(); if (!still) timer = setTimeout(loop, MS + PAUSE); }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !shown) { shown = true; loop(); }
+      else if (!e.isIntersecting && shown) { shown = false; clearTimeout(timer); if (stop) stop(); }
+    }, { threshold: 0.1 }).observe(host);
+  </script>
+</body>
+</html>
