@@ -33,7 +33,7 @@ Motions loop while visible, respect `prefers-reduced-motion`, and animate GPU-fr
 
 ## License
 
-Free for personal and commercial use, no attribution required. You may not resell the library itself or republish it as a competing product. See [LICENSE](LICENSE).
+MIT. Free for personal and commercial use, no attribution required (credit is appreciated). See [LICENSE](LICENSE).
 
 ## Contribution and feedback
 
@@ -45,4 +45,4 @@ Open an issue to suggest a motion or report a broken one. The library grows over
 
 مكتبة موشن جرافيك مجانية بالعربي. كل حركة ملف HTML واحد مستقل (HTML وCSS وJS) من غير مكتبات خارجية. جرّب الحركات مباشرة وانسخ الكود من الموقع: https://motion.velloxhq.com/
 
-مجانية للاستخدام الشخصي والتجاري، من غير تسجيل ومن غير ذكر المصدر. من تصميم وتنفيذ [شادي علي](https://velloxhq.com/).
+رخصة MIT: مجانية للاستخدام الشخصي والتجاري، من غير تسجيل ومن غير ذكر المصدر. من تصميم وتنفيذ [شادي علي](https://velloxhq.com/).
