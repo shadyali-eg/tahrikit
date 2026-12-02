@@ -1,22 +1,21 @@
-Tahrikit License (free for personal and commercial use)
+MIT License
 
-Copyright (c) 2026 Shady Ali (https://motion.velloxhq.com/)
+Copyright (c) 2026 Shady Ali
 
-Every motion in this repository is standalone code (HTML, CSS and JavaScript).
-You may use it as it is or change it, in personal work or in paid commercial
-work, with no payment, no sign-up and no attribution required (credit is
-appreciated).
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-Allowed:
-- Use the motions in websites, apps, videos, presentations, ads and infographics.
-- Modify the code and ship it inside your project or a product you sell.
-- Use the AI prompts that come with the motions in any tool.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-Not allowed:
-- Selling this library itself, or republishing it as a competing product.
-  The code is free, but the Tahrikit name, logo, website and design belong
-  to Shady Ali.
-- Using the Tahrikit name or logo as if it were your own brand.
-
-THE CODE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. CHECK THAT IT FITS
-YOUR PROJECT BEFORE YOU SHIP IT.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
